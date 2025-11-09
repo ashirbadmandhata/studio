@@ -34,19 +34,22 @@ import {
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Payroll, User } from "@/lib/types"
 import { PayrollForm } from "./payroll-form"
+import { Skeleton } from "@/components/ui/skeleton"
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
   users: User[];
   onRunPayroll: (data: Omit<Payroll, 'id'>) => void;
+  isLoading?: boolean;
 }
 
 export function DataTable<TData, TValue>({
   columns,
   data,
   users,
-  onRunPayroll
+  onRunPayroll,
+  isLoading
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
@@ -77,14 +80,32 @@ export function DataTable<TData, TValue>({
     },
   })
 
+  if (isLoading) {
+    return (
+        <div className="space-y-4">
+            <div className="flex items-center p-4">
+                <Skeleton className="h-10 w-64" />
+                <Skeleton className="h-10 w-20 ml-auto" />
+                 <Skeleton className="h-10 w-32 ml-2" />
+            </div>
+            <div className="border rounded-md p-4 space-y-2">
+              <Skeleton className="h-12 w-full" />
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+        </div>
+    )
+  }
+
   return (
     <div className="rounded-md border">
         <div className="flex items-center p-4">
             <Input
             placeholder="Filter by employee ID..."
-            value={(table.getColumn("employeeId")?.getFilterValue() as string) ?? ""}
+            value={(table.getColumn("userId")?.getFilterValue() as string) ?? ""}
             onChange={(event) =>
-                table.getColumn("employeeId")?.setFilterValue(event.target.value)
+                table.getColumn("userId")?.setFilterValue(event.target.value)
             }
             className="max-w-sm"
             />

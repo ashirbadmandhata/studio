@@ -15,7 +15,10 @@ import { Badge } from "@/components/ui/badge"
 import { Payroll } from "@/lib/types"
 import { formatCurrency, formatDate } from "@/lib/utils"
 
-export const getColumns = (): ColumnDef<Payroll>[] => {
+export const getColumns = (
+  onUpdateStatus: (payroll: Payroll, status: 'Paid' | 'Pending') => void,
+  onDelete: (payroll: Payroll) => void
+): ColumnDef<Payroll>[] => {
   return [
   {
     id: "select",
@@ -108,9 +111,15 @@ export const getColumns = (): ColumnDef<Payroll>[] => {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>Actions</DropdownMenuLabel>
-              <DropdownMenuItem>Mark as Paid</DropdownMenuItem>
+              {payroll.status === 'Pending' && (
+                <DropdownMenuItem onClick={() => onUpdateStatus(payroll, 'Paid')}>
+                  Mark as Paid
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem>View Details</DropdownMenuItem>
-              <DropdownMenuItem className="text-destructive">Delete Record</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onDelete(payroll)} className="text-destructive">
+                Delete Record
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
