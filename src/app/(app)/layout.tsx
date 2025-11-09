@@ -20,7 +20,7 @@ import {
 import { UserNav } from '@/components/user-nav';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Briefcase, LayoutDashboard, Users, FileText, Bot, Settings, LifeBuoy, LogOut, FileSpreadsheet, HandCoins, CalendarCheck, FileStack } from 'lucide-react';
+import { Briefcase, LayoutDashboard, Users, FileText, Bot, Settings, LifeBuoy, LogOut, FileSpreadsheet, HandCoins, CalendarCheck, FileStack, TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 const adminNav = [
@@ -36,6 +36,7 @@ const adminNav = [
 const employeeNav = [
   { name: 'Dashboard', href: '/employee/dashboard', icon: LayoutDashboard },
   { name: 'My Profile', href: '/employee/profile', icon: Users },
+  { name: 'Performance', href: '/employee/performance', icon: TrendingUp },
   { name: 'Leave Requests', href: '/employee/leaves', icon: FileText },
   { name: 'My Reports', href: '/employee/reports', icon: FileSpreadsheet },
   { name: 'Chat with HR', href: '/employee/chat', icon: Bot },
