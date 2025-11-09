@@ -1,7 +1,7 @@
 
 'use client';
 
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer, PieChart, Pie, Cell, Legend, Tooltip } from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '@/hooks/use-auth';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
@@ -29,11 +29,11 @@ export default function PerformancePage() {
   const attendanceQuery = useMemoFirebase(() => {
     if (!user) return null;
     const today = new Date();
-    const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1).toISOString();
+    const startOfYear = new Date(today.getFullYear(), 0, 1).toISOString();
     
     return query(
       collection(firestore, 'users', user.id, 'attendance'),
-      where('date', '>=', startOfMonth)
+      where('date', '>=', startOfYear)
     );
   }, [user, firestore]);
 
@@ -46,11 +46,24 @@ export default function PerformancePage() {
   const { data: leaveRequests, isLoading: leavesLoading } = useCollection<LeaveRequest>(leaveRequestsQuery);
 
   const attendanceData = useMemo(() => {
-    const counts = { Present: 0, Absent: 0, Leave: 0 };
-    employeeAttendance?.forEach(att => {
-      counts[att.status]++;
+    if (!employeeAttendance) return [];
+    const monthlyData: { [key: string]: { Present: number; Absent: number; Leave: number } } = {};
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    employeeAttendance.forEach(att => {
+      const month = new Date(att.date).getMonth();
+      const monthName = monthNames[month];
+      if (!monthlyData[monthName]) {
+        monthlyData[monthName] = { Present: 0, Absent: 0, Leave: 0 };
+      }
+      monthlyData[monthName][att.status]++;
     });
-    return Object.entries(counts).map(([name, value]) => ({ name, value }));
+    
+    return monthNames.map(monthName => ({
+        name: monthName,
+        ...monthlyData[monthName]
+    })).filter(d => d.Present || d.Absent || d.Leave);
+
   }, [employeeAttendance]);
 
   const leaveData = useMemo(() => {
@@ -61,8 +74,10 @@ export default function PerformancePage() {
      return Object.entries(counts).map(([name, value]) => ({ name, value }));
   }, [leaveRequests]);
 
-  const totalTasks = employeeAttendance?.length || 0;
-  const completedTasks = employeeAttendance?.filter(a => a.status === 'Present').length || 0;
+  const totalDaysSoFar = employeeAttendance?.length || 0;
+  const presentDays = employeeAttendance?.filter(a => a.status === 'Present').length || 0;
+  const attendanceRate = totalDaysSoFar > 0 ? (presentDays / totalDaysSoFar) * 100 : 100;
+
 
   if (attendanceLoading || leavesLoading) {
     return (
@@ -85,27 +100,27 @@ export default function PerformancePage() {
     <div className="space-y-6">
        <div>
         <h1 className="text-2xl font-bold font-headline">My Performance</h1>
-        <p className="text-muted-foreground">Your performance metrics for this month.</p>
+        <p className="text-muted-foreground">Your performance metrics for this year.</p>
       </div>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <Card>
           <CardHeader>
-            <CardTitle>Attendance Rate</CardTitle>
+            <CardTitle>Attendance Rate (YTD)</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-4xl font-bold">
-                {totalTasks > 0 ? ((completedTasks / totalTasks) * 100).toFixed(0) : 100}%
+                {attendanceRate.toFixed(0)}%
             </div>
-             <p className="text-xs text-muted-foreground">Based on {totalTasks} working days this month</p>
+             <p className="text-xs text-muted-foreground">Based on {totalDaysSoFar} working days this year</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Tasks Completed</CardTitle>
+            <CardTitle>Days Present</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-4xl font-bold">{completedTasks}</div>
-            <p className="text-xs text-muted-foreground">out of {totalTasks} total assigned tasks</p>
+            <div className="text-4xl font-bold">{presentDays}</div>
+            <p className="text-xs text-muted-foreground">out of {totalDaysSoFar} total working days</p>
           </CardContent>
         </Card>
         <Card>
@@ -122,8 +137,8 @@ export default function PerformancePage() {
       <div className="grid gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Monthly Attendance</CardTitle>
-            <CardDescription>Overview of your presence, absence, and leaves this month.</CardDescription>
+            <CardTitle>Yearly Attendance</CardTitle>
+            <CardDescription>Overview of your presence, absence, and leaves this year.</CardDescription>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
@@ -131,11 +146,11 @@ export default function PerformancePage() {
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="name" />
                 <YAxis />
-                <Bar dataKey="value" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]}>
-                    {attendanceData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={COLORS[entry.name as keyof typeof COLORS]} />
-                    ))}
-                </Bar>
+                <Tooltip />
+                <Legend />
+                <Bar dataKey="Present" stackId="a" fill={COLORS.Present} />
+                <Bar dataKey="Absent" stackId="a" fill={COLORS.Absent} />
+                <Bar dataKey="Leave" stackId="a" fill={COLORS.Leave} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -154,6 +169,8 @@ export default function PerformancePage() {
                              <Cell key={`cell-${index}`} fill={LEAVE_COLORS[entry.name as keyof typeof LEAVE_COLORS]} />
                         ))}
                     </Pie>
+                    <Tooltip />
+                    <Legend />
                 </PieChart>
             </ResponsiveContainer>
           </CardContent>

@@ -1,3 +1,4 @@
+
 export type UserRole = 'admin' | 'employee' | 'hr';
 
 export interface User {

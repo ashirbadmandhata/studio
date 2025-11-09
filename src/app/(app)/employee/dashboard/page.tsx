@@ -1,3 +1,4 @@
+
 "use client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,11 +7,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, DollarSign, FileText } from "lucide-react";
+import { ArrowRight, CalendarDays, DollarSign, FileText, Download } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
 import { collection, query, where, limit, orderBy } from "firebase/firestore";
 import { Payroll, Attendance, LeaveRequest } from "@/lib/types";
+import jsPDF from 'jspdf';
 
 export default function EmployeeDashboard() {
   const { user } = useAuth();
@@ -53,6 +55,131 @@ const { data: approvedLeaves } = useCollection<LeaveRequest>(approvedLeaveQuery)
   const totalDaysInMonth = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate();
   const attendancePercentage = employeeAttendance ? (presentDays / totalDaysInMonth) * 100 : 0;
   const leaveDays = employeeAttendance?.filter(a => a.status === 'Leave').length || 0;
+
+  const handleDownloadSlip = (payout: Payroll) => {
+    if (!user) return;
+    const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const margin = 20;
+    let y = 20;
+
+    // Header
+    doc.setFontSize(24);
+    doc.setFont("helvetica", "bold");
+    doc.text("PayrollZen AI", margin, y);
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "normal");
+    doc.text("123 Tech Avenue, Silicon Valley, CA 94043", margin, y += 7);
+    
+    doc.setFontSize(18);
+    doc.setFont("helvetica", "bold");
+    doc.text("Pay Slip", pageWidth - margin, y - 7, { align: "right" });
+
+    y += 15;
+    doc.setDrawColor(230, 230, 230);
+    doc.line(margin, y, pageWidth - margin, y);
+    y += 10;
+    
+    // Employee & Pay Period Details
+    doc.setFontSize(10);
+    const col1 = margin;
+    const col2 = pageWidth / 2;
+
+    doc.setFont("helvetica", "bold");
+    doc.text("Employee Name:", col1, y);
+    doc.setFont("helvetica", "normal");
+    doc.text(user.name, col1 + 40, y);
+    
+    doc.setFont("helvetica", "bold");
+    doc.text("Pay Period:", col2, y);
+    doc.setFont("helvetica", "normal");
+    doc.text(`${formatDate(payout.payPeriodStartDate)} - ${formatDate(payout.payPeriodEndDate)}`, col2 + 40, y);
+    y += 7;
+
+    doc.setFont("helvetica", "bold");
+    doc.text("Designation:", col1, y);
+    doc.setFont("helvetica", "normal");
+    doc.text(user.designation || 'N/A', col1 + 40, y);
+
+    doc.setFont("helvetica", "bold");
+    doc.text("Payment Date:", col2, y);
+    doc.setFont("helvetica", "normal");
+    doc.text(formatDate(new Date().toISOString()), col2 + 40, y);
+    y += 7;
+
+    doc.setFont("helvetica", "bold");
+    doc.text("Department:", col1, y);
+    doc.setFont("helvetica", "normal");
+    doc.text(user.department || 'N/A', col1 + 40, y);
+    y += 15;
+
+    // Earnings and Deductions Table
+    doc.setDrawColor(180, 180, 180);
+    doc.line(margin, y, pageWidth - margin, y);
+    y += 7;
+    doc.setFontSize(12);
+    doc.setFont("helvetica", "bold");
+    doc.text("Earnings", col1, y);
+    doc.text("Amount", col2 - 20, y, { align: 'right' });
+    doc.text("Deductions", col2, y);
+    doc.text("Amount", pageWidth - margin, y, { align: 'right' });
+    y += 5;
+    doc.line(margin, y, pageWidth - margin, y);
+    y += 7;
+
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "normal");
+
+    // Earnings
+    doc.text("Gross Salary", col1, y);
+    doc.text(formatCurrency(payout.grossSalary, 'INR'), col2 - 20, y, { align: 'right' });
+    
+    // Deductions
+    doc.text("Tax", col2, y);
+    doc.text(formatCurrency(payout.tax, 'INR'), pageWidth - margin, y, { align: 'right' });
+    y += 7;
+    doc.text("Other Deductions", col2, y);
+    doc.text(formatCurrency(payout.deductions, 'INR'), pageWidth - margin, y, { align: 'right' });
+    
+    if (payout.deductionReason) {
+      y += 5;
+      doc.setFontSize(8);
+      doc.setTextColor(150);
+      doc.text(`(${payout.deductionReason})`, col2, y);
+      doc.setTextColor(0);
+    }
+    
+    y += 15;
+    doc.line(margin, y, pageWidth - margin, y);
+    y += 7;
+
+    // Totals
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "bold");
+    doc.text("Total Earnings", col1, y);
+    doc.text(formatCurrency(payout.grossSalary, 'INR'), col2 - 20, y, { align: 'right' });
+
+    const totalDeductions = payout.tax + payout.deductions;
+    doc.text("Total Deductions", col2, y);
+    doc.text(formatCurrency(totalDeductions, 'INR'), pageWidth - margin, y, { align: 'right' });
+    y += 10;
+    doc.line(margin, y, pageWidth - margin, y);
+    y += 10;
+
+    // Net Salary
+    doc.setFontSize(14);
+    doc.setFont("helvetica", "bold");
+    doc.text("Net Salary", col1, y);
+    doc.text(formatCurrency(payout.netSalary, 'INR'), pageWidth - margin, y, { align: 'right' });
+    y += 15;
+
+    // Footer
+    doc.setFontSize(8);
+    doc.setTextColor(150);
+    doc.text("This is a computer-generated payslip and does not require a signature.", pageWidth / 2, y, { align: 'center' });
+
+    doc.save(`Payslip-${payout.payPeriodStartDate}-${payout.payPeriodEndDate}.pdf`);
+  };
 
   if (!user) {
     return <div>Loading...</div>;
@@ -120,7 +247,8 @@ const { data: approvedLeaves } = useCollection<LeaveRequest>(approvedLeaveQuery)
                 <TableHead>Gross Salary</TableHead>
                 <TableHead>Deductions</TableHead>
                 <TableHead className="text-right">Net Salary</TableHead>
-                <TableHead className="text-right">Status</TableHead>
+                <TableHead className="text-center">Status</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -128,13 +256,26 @@ const { data: approvedLeaves } = useCollection<LeaveRequest>(approvedLeaveQuery)
                 <TableRow key={payout.id}>
                   <TableCell>{formatDate(payout.payPeriodStartDate)} - {formatDate(payout.payPeriodEndDate)}</TableCell>
                   <TableCell>{formatCurrency(payout.grossSalary, 'INR')}</TableCell>
-                  <TableCell className="text-destructive">-{formatCurrency(payout.deductions, 'INR')}</TableCell>
+                  <TableCell className="text-destructive">-{formatCurrency(payout.deductions + payout.tax, 'INR')}</TableCell>
                   <TableCell className="text-right font-medium">{formatCurrency(payout.netSalary, 'INR')}</TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-center">
                     <Badge variant={payout.status === 'Paid' ? 'default' : 'secondary'}>{payout.status}</Badge>
+                  </TableCell>
+                   <TableCell className="text-right">
+                    <Button variant="outline" size="sm" onClick={() => handleDownloadSlip(payout)}>
+                      <Download className="mr-2 h-4 w-4" />
+                      Download Slip
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
+              {!employeePayroll?.length && (
+                <TableRow>
+                    <TableCell colSpan={6} className="text-center h-24">
+                        No payroll data found.
+                    </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </CardContent>
