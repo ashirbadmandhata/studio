@@ -175,10 +175,10 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
             {navItems.map((item) => (
               <SidebarMenuItem key={item.name}>
                 <SidebarMenuButton asChild isActive={pathname.startsWith(item.href)} tooltip={{children: item.name}}>
-                  <Link href={item.href}>
-                    <item.icon />
-                    <span>{item.name}</span>
-                  </Link>
+                   <Link href={item.href}>
+                        <item.icon />
+                        <span>{item.name}</span>
+                    </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             ))}

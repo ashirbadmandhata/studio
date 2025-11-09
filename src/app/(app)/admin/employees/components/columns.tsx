@@ -19,9 +19,10 @@ import { Employee } from "@/lib/types"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { formatCurrency, formatDate } from "@/lib/utils"
 import { EmployeeForm } from "./employee-form"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { deleteDoc, doc } from "firebase/firestore"
 import { useFirestore } from "@/firebase"
+import { EmployeeDetailsCard } from "./employee-details-card"
 
 export const getColumns = (onUpdate: (employee: Employee) => void): ColumnDef<Employee>[] => {
   const DeleteMenuItem = ({ employeeId }: { employeeId: string }) => {
@@ -122,43 +123,61 @@ export const getColumns = (onUpdate: (employee: Employee) => void): ColumnDef<Em
     id: "actions",
     cell: ({ row }) => {
       const employee = row.original
-      const [isDialogOpen, setIsDialogOpen] = React.useState(false);
+      const [isEditOpen, setIsEditOpen] = React.useState(false);
+      const [isViewOpen, setIsViewOpen] = React.useState(false);
 
       return (
         <div className="text-right">
-          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="h-8 w-8 p-0">
-                  <span className="sr-only">Open menu</span>
-                  <MoreHorizontal className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                <DropdownMenuItem
-                  onClick={() => navigator.clipboard.writeText(employee.id)}
-                >
-                  Copy employee ID
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem>View details</DropdownMenuItem>
-                <DialogTrigger asChild>
-                  <DropdownMenuItem>Edit employee</DropdownMenuItem>
-                </DialogTrigger>
-                <DeleteMenuItem employeeId={employee.id} />
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
+            <Dialog open={isViewOpen} onOpenChange={setIsViewOpen}>
+                <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className="h-8 w-8 p-0">
+                    <span className="sr-only">Open menu</span>
+                    <MoreHorizontal className="h-4 w-4" />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                    <DropdownMenuItem
+                    onClick={() => navigator.clipboard.writeText(employee.id)}
+                    >
+                    Copy employee ID
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DialogTrigger asChild onSelect={(e) => { e.preventDefault(); setIsViewOpen(true); }}>
+                        <DropdownMenuItem>View details</DropdownMenuItem>
+                    </DialogTrigger>
+                    <DialogTrigger asChild onSelect={(e) => { e.preventDefault(); setIsEditOpen(true); }}>
+                        <DropdownMenuItem>Edit employee</DropdownMenuItem>
+                    </DialogTrigger>
+                    <DeleteMenuItem employeeId={employee.id} />
+                </DropdownMenuContent>
+                </DropdownMenu>
+
+                {/* View Details Dialog */}
+                <DialogContent className="max-h-[90vh] overflow-y-auto">
+                    <DialogHeader>
+                        <DialogTitle>Employee Details</DialogTitle>
+                        <DialogDescription>
+                            A complete overview of {employee.name}'s profile.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <EmployeeDetailsCard employeeId={employee.id} />
+                </DialogContent>
+            </Dialog>
+
+            {/* Edit Employee Dialog */}
             <DialogContent className="max-h-[90vh] overflow-y-auto">
-              <DialogHeader>
-                <DialogTitle>Edit Employee</DialogTitle>
-              </DialogHeader>
-              <EmployeeForm employee={employee} onSave={(data) => {
-                onUpdate(data as Employee);
-                setIsDialogOpen(false);
-              }} />
+                <DialogHeader>
+                    <DialogTitle>Edit Employee</DialogTitle>
+                </DialogHeader>
+                <EmployeeForm employee={employee} onSave={(data) => {
+                    onUpdate(data as Employee);
+                    setIsEditOpen(false);
+                }} />
             </DialogContent>
-          </Dialog>
+            </Dialog>
         </div>
       )
     },
