@@ -63,16 +63,23 @@ const { data: approvedLeaves } = useCollection<LeaveRequest>(approvedLeaveQuery)
     const margin = 20;
     let y = 20;
 
-    // Header
+    // Header with gradient
     doc.setFontSize(24);
     doc.setFont("helvetica", "bold");
+    const gradient = doc.context2d.createLinearGradient(0, 0, 80, 0);
+    gradient.addColorStop(0, '#86efac'); // light green
+    gradient.addColorStop(1, '#facc15'); // yellow
+    doc.context2d.fillStyle = gradient;
     doc.text("optai", margin, y);
+    
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
+    doc.setTextColor(100, 100, 100);
     doc.text("123 Tech Avenue, Silicon Valley, CA 94043", margin, y += 7);
     
     doc.setFontSize(18);
     doc.setFont("helvetica", "bold");
+    doc.setTextColor(0, 0, 0);
     doc.text("Pay Slip", pageWidth - margin, y - 7, { align: "right" });
 
     y += 15;

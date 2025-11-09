@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Rocket, Bot, BarChart, FileText } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
@@ -33,8 +33,8 @@ const features = [
 
 export default function LandingPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <div className="flex min-h-dvh flex-col bg-background">
+      <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-16 items-center justify-between">
           <Link href="/" className="flex items-center gap-2 font-bold text-lg">
             <Rocket className="h-6 w-6 text-primary" />
@@ -52,45 +52,40 @@ export default function LandingPage() {
       </header>
 
       <main className="flex-1">
-        <section className="container grid lg:grid-cols-2 gap-12 items-center py-16 md:py-24">
-          <div className="flex flex-col gap-6 text-center lg:text-left">
-            <h1 className="text-4xl font-extrabold tracking-tight md:text-5xl lg:text-6xl font-headline">
-              Intelligent Payroll,
-              <br />
-              <span className="text-primary">Effortless Management.</span>
-            </h1>
-            <p className="max-w-2xl mx-auto lg:mx-0 text-lg text-muted-foreground">
-              Welcome to optai, the future of payroll systems. We blend cutting-edge AI with intuitive design to make managing your workforce simpler, smarter, and more efficient.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-              <Button size="lg" asChild>
-                <Link href="/signup">
-                  <Rocket className="mr-2" />
-                  Start Free Trial
-                </Link>
-              </Button>
-              <Button size="lg" variant="outline" asChild>
-                <Link href="#">Learn More</Link>
-              </Button>
+        <section className="relative w-full py-20 md:py-32 lg:py-40">
+            <div className="absolute inset-0 bg-grid-slate-900/[0.04] bg-[10px_10px] [mask-image:linear-gradient(to_bottom,white,transparent)] dark:bg-grid-slate-400/[0.05] dark:bg-[10px_10px] dark:[mask-image:linear-gradient(to_bottom,white,transparent)]"></div>
+            <div className="container relative flex flex-col items-center justify-center gap-8 text-center">
+                <div className="bg-primary/10 text-primary-600 inline-block rounded-full px-4 py-1.5 text-sm font-medium">
+                    Built for the Future of Work
+                </div>
+                <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl lg:text-7xl font-headline">
+                    Intelligent Payroll,
+                    <br />
+                    <span className="relative inline-block">
+                        <span className="absolute -inset-2 block -skew-y-3 bg-primary" aria-hidden="true"></span>
+                        <span className="relative text-primary-foreground">Effortless Management.</span>
+                    </span>
+                </h1>
+                <p className="max-w-2xl mx-auto text-lg text-muted-foreground md:text-xl">
+                    Welcome to optai, the future of payroll systems. We blend cutting-edge AI with intuitive design to make managing your workforce simpler, smarter, and more efficient.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                    <Button size="lg" asChild>
+                        <Link href="/signup">
+                        <Rocket className="mr-2" />
+                        Start Free Trial
+                        </Link>
+                    </Button>
+                    <Button size="lg" variant="outline" asChild>
+                        <Link href="#">Learn More</Link>
+                    </Button>
+                </div>
             </div>
-          </div>
-          <div className="relative">
-            {landingHeroImage && (
-              <Image
-                src={landingHeroImage.imageUrl}
-                alt={landingHeroImage.description}
-                width={1200}
-                height={800}
-                data-ai-hint={landingHeroImage.imageHint}
-                className="rounded-xl shadow-2xl"
-              />
-            )}
-          </div>
         </section>
 
-        <section id="features" className="py-16 md:py-24 bg-card border-y">
+        <section id="features" className="py-16 md:py-24 bg-card/50">
           <div className="container">
-            <div className="text-center mb-12">
+            <div className="text-center mb-16">
               <h2 className="text-3xl font-extrabold md:text-4xl font-headline">Why optai?</h2>
               <p className="max-w-3xl mx-auto mt-4 text-lg text-muted-foreground">
                 Discover the features that set us apart and will revolutionize your payroll process.
@@ -98,15 +93,21 @@ export default function LandingPage() {
             </div>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
               {features.map((feature, index) => (
-                <Card key={index} className="flex flex-col text-center transition-transform transform hover:-translate-y-2">
-                  <CardContent className="p-8 flex-1 flex flex-col items-center">
-                    {feature.icon}
-                    <h3 className="text-xl font-bold mt-6 mb-2 font-headline">{feature.title}</h3>
-                    <p className="text-muted-foreground flex-1">{feature.description}</p>
-                    <Button variant="link" className="mt-4">
+                <Card key={index} className="group relative overflow-hidden rounded-xl border bg-background text-left transition-all hover:border-primary/50 hover:shadow-lg">
+                  <CardHeader>
+                    <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
+                        {feature.icon}
+                    </div>
+                    <CardTitle className="text-xl font-bold font-headline">{feature.title}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-muted-foreground">{feature.description}</p>
+                  </CardContent>
+                   <div className="p-6 pt-0">
+                     <Button variant="link" className="p-0">
                       Learn more &rarr;
                     </Button>
-                  </CardContent>
+                   </div>
                 </Card>
               ))}
             </div>
@@ -114,7 +115,7 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="bg-muted">
+      <footer className="bg-muted/50 border-t">
         <div className="container py-8 flex items-center justify-between">
           <p className="text-sm text-muted-foreground">&copy; {new Date().getFullYear()} optai. All rights reserved.</p>
           <div className="flex items-center gap-4">
