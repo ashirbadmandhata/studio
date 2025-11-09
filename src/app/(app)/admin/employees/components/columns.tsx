@@ -149,7 +149,7 @@ export const getColumns = (onUpdate: (employee: Employee) => void): ColumnDef<Em
                 <DeleteMenuItem employeeId={employee.id} />
               </DropdownMenuContent>
             </DropdownMenu>
-            <DialogContent>
+            <DialogContent className="max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>Edit Employee</DialogTitle>
               </DialogHeader>
