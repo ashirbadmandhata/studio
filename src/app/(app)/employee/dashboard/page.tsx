@@ -9,7 +9,7 @@ import Link from "next/link";
 import { ArrowRight, CalendarDays, DollarSign, FileText } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
-import { collection, query, where, limit } from "firebase/firestore";
+import { collection, query, where, limit, orderBy } from "firebase/firestore";
 import { Payroll, Attendance, LeaveRequest } from "@/lib/types";
 
 export default function EmployeeDashboard() {
@@ -17,7 +17,7 @@ export default function EmployeeDashboard() {
   const firestore = useFirestore();
 
   const payrollQuery = useMemoFirebase(() => 
-    user ? query(collection(firestore, 'users', user.id, 'payrolls'), limit(3)) : null,
+    user ? query(collection(firestore, 'users', user.id, 'payrolls'), orderBy('payPeriodEndDate', 'desc'), limit(3)) : null,
     [user, firestore]
   );
   const { data: employeePayroll } = useCollection<Payroll>(payrollQuery);
@@ -42,7 +42,8 @@ const { data: approvedLeaves } = useCollection<LeaveRequest>(approvedLeaveQuery)
 
 
   const presentDays = employeeAttendance?.filter(a => a.status === 'Present').length || 0;
-  const totalDays = employeeAttendance?.length || 30; // Assume 30 if no data
+  const totalDaysInMonth = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate();
+  const attendancePercentage = employeeAttendance ? (presentDays / employeeAttendance.length) * 100 : 0;
   const leaveDays = employeeAttendance?.filter(a => a.status === 'Leave').length || 0;
 
   if (!user) {
@@ -71,19 +72,19 @@ const { data: approvedLeaves } = useCollection<LeaveRequest>(approvedLeaveQuery)
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatCurrency(employeePayroll?.[0]?.netSalary || 0)}</div>
-            <p className="text-xs text-muted-foreground">Paid on {formatDate(employeePayroll?.[0]?.payPeriod.split(' - ')[1] || new Date().toISOString())}</p>
+            <div className="text-2xl font-bold">{formatCurrency(employeePayroll?.[0]?.netSalary || 0, "INR")}</div>
+            <p className="text-xs text-muted-foreground">For pay period ending {formatDate(employeePayroll?.[0]?.payPeriodEndDate || new Date().toISOString())}</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Attendance (Last 30 days)</CardTitle>
+            <CardTitle className="text-sm font-medium">Attendance This Month</CardTitle>
             <CalendarDays className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{presentDays} / {totalDays} Days</div>
+            <div className="text-2xl font-bold">{presentDays} / {totalDaysInMonth} Days</div>
             <p className="text-xs text-muted-foreground">{leaveDays} days on leave</p>
-            <Progress value={(presentDays / totalDays) * 100} className="mt-2 h-2" />
+            <Progress value={attendancePercentage} className="mt-2 h-2" />
           </CardContent>
         </Card>
         <Card>
@@ -93,7 +94,7 @@ const { data: approvedLeaves } = useCollection<LeaveRequest>(approvedLeaveQuery)
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{pendingLeaves?.length || 0} Pending</div>
-            <p className="text-xs text-muted-foreground">{approvedLeaves?.length || 0} Approved this year</p>
+            <p className="text-xs text-muted-foreground">{approvedLeaves?.length || 0} approved this year</p>
           </CardContent>
         </Card>
       </div>
@@ -117,10 +118,10 @@ const { data: approvedLeaves } = useCollection<LeaveRequest>(approvedLeaveQuery)
             <TableBody>
               {employeePayroll?.map((payout) => (
                 <TableRow key={payout.id}>
-                  <TableCell>{payout.payPeriod}</TableCell>
-                  <TableCell>{formatCurrency(payout.grossSalary)}</TableCell>
-                  <TableCell className="text-destructive">-{formatCurrency(payout.deductions)}</TableCell>
-                  <TableCell className="text-right font-medium">{formatCurrency(payout.netSalary)}</TableCell>
+                  <TableCell>{formatDate(payout.payPeriodStartDate)} - {formatDate(payout.payPeriodEndDate)}</TableCell>
+                  <TableCell>{formatCurrency(payout.grossSalary, 'INR')}</TableCell>
+                  <TableCell className="text-destructive">-{formatCurrency(payout.deductions, 'INR')}</TableCell>
+                  <TableCell className="text-right font-medium">{formatCurrency(payout.netSalary, 'INR')}</TableCell>
                   <TableCell className="text-right">
                     <Badge variant={payout.status === 'Paid' ? 'default' : 'secondary'}>{payout.status}</Badge>
                   </TableCell>

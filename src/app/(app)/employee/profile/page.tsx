@@ -74,7 +74,7 @@ export default function ProfilePage() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="address">Home Address</Label>
-              <Input id="address" defaultValue="1234 Main St, Anytown, USA" />
+              <Input id="address" placeholder="1234 Main St, Anytown, USA" />
             </div>
           </CardContent>
           <CardFooter className="border-t px-6 py-4">
@@ -93,7 +93,7 @@ export default function ProfilePage() {
           <CardContent className="space-y-4">
             <div className="grid gap-2">
               <Label htmlFor="bank-name">Bank Name</Label>
-              <Input id="bank-name" defaultValue="Global Trust Bank" />
+              <Input id="bank-name" placeholder="Global Trust Bank" />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="account-holder">Account Holder Name</Label>
@@ -101,7 +101,7 @@ export default function ProfilePage() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="account-number">Account Number</Label>
-              <Input id="account-number" defaultValue="**** **** **** 1234" />
+              <Input id="account-number" placeholder="**** **** **** 1234" />
             </div>
           </CardContent>
            <CardFooter className="border-t px-6 py-4">
