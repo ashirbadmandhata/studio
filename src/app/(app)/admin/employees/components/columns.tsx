@@ -17,8 +17,25 @@ import {
 import { Employee } from "@/lib/types"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { formatCurrency, formatDate } from "@/lib/utils"
+import { EmployeeForm } from "./employee-form"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { deleteDoc, doc } from "firebase/firestore"
+import { useFirestore } from "@/firebase"
 
-export const columns: ColumnDef<Employee>[] = [
+export const getColumns = (onUpdate: (employee: Employee) => void): ColumnDef<Employee>[] => {
+  const DeleteMenuItem = ({ employeeId }: { employeeId: string }) => {
+    const firestore = useFirestore();
+    const handleDelete = () => {
+      if (confirm('Are you sure you want to delete this employee?')) {
+        const employeeDocRef = doc(firestore, 'users', employeeId);
+        deleteDoc(employeeDocRef);
+      }
+    };
+
+    return <DropdownMenuItem onClick={handleDelete} className="text-destructive">Delete employee</DropdownMenuItem>;
+  };
+  
+  return [
   {
     id: "select",
     header: ({ table }) => (
@@ -107,28 +124,38 @@ export const columns: ColumnDef<Employee>[] = [
 
       return (
         <div className="text-right">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="h-8 w-8 p-0">
-                <span className="sr-only">Open menu</span>
-                <MoreHorizontal className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuLabel>Actions</DropdownMenuLabel>
-              <DropdownMenuItem
-                onClick={() => navigator.clipboard.writeText(employee.id)}
-              >
-                Copy employee ID
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem>View details</DropdownMenuItem>
-              <DropdownMenuItem>Edit employee</DropdownMenuItem>
-              <DropdownMenuItem className="text-destructive">Delete employee</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <Dialog>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="h-8 w-8 p-0">
+                  <span className="sr-only">Open menu</span>
+                  <MoreHorizontal className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                <DropdownMenuItem
+                  onClick={() => navigator.clipboard.writeText(employee.id)}
+                >
+                  Copy employee ID
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem>View details</DropdownMenuItem>
+                <DialogTrigger asChild>
+                  <DropdownMenuItem>Edit employee</DropdownMenuItem>
+                </DialogTrigger>
+                <DeleteMenuItem employeeId={employee.id} />
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Edit Employee</DialogTitle>
+              </DialogHeader>
+              <EmployeeForm employee={employee} onSave={onUpdate} />
+            </DialogContent>
+          </Dialog>
         </div>
       )
     },
   },
-]
+]};

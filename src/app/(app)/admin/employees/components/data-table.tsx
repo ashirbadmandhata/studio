@@ -31,15 +31,20 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { EmployeeForm } from "./employee-form"
+import { Employee } from "@/lib/types"
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
+  onAdd: (employee: Omit<Employee, 'id'>) => void;
 }
 
 export function DataTable<TData, TValue>({
   columns,
   data,
+  onAdd,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
@@ -48,6 +53,7 @@ export function DataTable<TData, TValue>({
   const [columnVisibility, setColumnVisibility] =
     React.useState<VisibilityState>({})
   const [rowSelection, setRowSelection] = React.useState({})
+  const [isAddEmployeeOpen, setIsAddEmployeeOpen] = React.useState(false);
 
   const table = useReactTable({
     data,
@@ -107,10 +113,23 @@ export function DataTable<TData, TValue>({
                 })}
             </DropdownMenuContent>
             </DropdownMenu>
-            <Button className="ml-2">
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Add Employee
-            </Button>
+            <Dialog open={isAddEmployeeOpen} onOpenChange={setIsAddEmployeeOpen}>
+              <DialogTrigger asChild>
+                <Button className="ml-2">
+                  <PlusCircle className="mr-2 h-4 w-4" />
+                  Add Employee
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Add New Employee</DialogTitle>
+                </DialogHeader>
+                <EmployeeForm onSave={(data) => {
+                  onAdd(data as Omit<Employee, 'id'>);
+                  setIsAddEmployeeOpen(false);
+                }} />
+              </DialogContent>
+            </Dialog>
         </div>
       <Table>
         <TableHeader>
