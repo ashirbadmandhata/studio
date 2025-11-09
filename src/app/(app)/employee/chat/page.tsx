@@ -8,6 +8,9 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { employeeAIChatWithHR } from '@/ai/flows/employee-ai-chat-with-hr';
 import { useAuth } from '@/hooks/use-auth';
 import { Bot, Loader2, Send } from 'lucide-react';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
+import { LeaveRequest } from '@/lib/types';
 
 interface Message {
   sender: 'user' | 'ai';
@@ -16,12 +19,19 @@ interface Message {
 
 export default function ChatPage() {
   const [messages, setMessages] = useState<Message[]>([
-    { sender: 'ai', text: "Hello! I'm your AI HR assistant. How can I help you today?" }
+    { sender: 'ai', text: "Hello! I'm your AI HR assistant. How can I help you today? You can ask me about your leave requests." }
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const { user } = useAuth();
+  const firestore = useFirestore();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+
+  const leaveRequestsQuery = useMemoFirebase(
+    () => (user ? collection(firestore, 'users', user.id, 'leaveRequests') : null),
+    [user, firestore]
+  );
+  const { data: leaveRequests } = useCollection<LeaveRequest>(leaveRequestsQuery);
 
   useEffect(() => {
     if (scrollAreaRef.current) {
@@ -39,7 +49,10 @@ export default function ChatPage() {
     setLoading(true);
 
     try {
-      const result = await employeeAIChatWithHR({ message: input });
+      const result = await employeeAIChatWithHR({ 
+        message: input,
+        leaveRequests: JSON.stringify(leaveRequests || []),
+      });
       const aiMessage: Message = { sender: 'ai', text: result.response };
       setMessages(prev => [...prev, aiMessage]);
     } catch (error) {

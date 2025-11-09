@@ -12,6 +12,7 @@ import {z} from 'genkit';
 
 const EmployeeAIChatWithHRInputSchema = z.object({
   message: z.string().describe('The message from the employee to HR.'),
+  leaveRequests: z.string().describe("A JSON string of the user's leave requests."),
 });
 export type EmployeeAIChatWithHRInput = z.infer<typeof EmployeeAIChatWithHRInputSchema>;
 
@@ -30,8 +31,12 @@ const prompt = ai.definePrompt({
   output: {schema: EmployeeAIChatWithHROutputSchema},
   prompt: `You are an AI assistant for HR, that will respond to employee questions.
 
+  If the employee asks about their leave requests, use the provided data to answer.
+
+  Leave Requests Data: {{{leaveRequests}}}
+
   Respond to the following message from the employee:
-  {{message}}`,
+  {{{message}}}`,
 });
 
 const employeeAIChatWithHRFlow = ai.defineFlow(
