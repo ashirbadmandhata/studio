@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -33,17 +34,19 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { AttendanceForm } from "./attendance-form"
-import { Attendance } from "@/lib/types"
+import { Attendance, User } from "@/lib/types"
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
+  users: User[];
   onAdd: (attendance: Omit<Attendance, 'id'>) => void;
 }
 
 export function DataTable<TData, TValue>({
   columns,
   data,
+  users,
   onAdd,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
@@ -79,10 +82,10 @@ export function DataTable<TData, TValue>({
     <div className="rounded-md border">
         <div className="flex items-center p-4">
             <Input
-            placeholder="Filter by employee ID..."
-            value={(table.getColumn("employeeId")?.getFilterValue() as string) ?? ""}
+            placeholder="Filter by employee name..."
+            value={(table.getColumn("employeeName")?.getFilterValue() as string) ?? ""}
             onChange={(event) =>
-                table.getColumn("employeeId")?.setFilterValue(event.target.value)
+                table.getColumn("employeeName")?.setFilterValue(event.target.value)
             }
             className="max-w-sm"
             />
@@ -108,7 +111,7 @@ export function DataTable<TData, TValue>({
                         column.toggleVisibility(!!value)
                         }
                     >
-                        {column.id}
+                        {column.id === 'employeeName' ? 'Employee' : column.id}
                     </DropdownMenuCheckboxItem>
                     )
                 })}
@@ -125,7 +128,7 @@ export function DataTable<TData, TValue>({
                     <DialogHeader>
                         <DialogTitle>Add Attendance Record</DialogTitle>
                     </DialogHeader>
-                    <AttendanceForm onSave={(data) => {
+                    <AttendanceForm users={users} onSave={(data) => {
                         onAdd(data);
                         setIsAddRecordOpen(false);
                     }} />

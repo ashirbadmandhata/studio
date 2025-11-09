@@ -1,3 +1,4 @@
+
 "use client"
 
 import { ColumnDef } from "@tanstack/react-table"
@@ -15,17 +16,16 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Attendance } from "@/lib/types"
 import { formatDate } from "@/lib/utils"
-import { doc, setDoc } from "firebase/firestore"
-import { useFirestore } from "@/firebase"
 
-export const getColumns = (onUpdate: (attendance: Attendance) => void): ColumnDef<Attendance>[] => {
+type AttendanceWithUserName = Attendance & { employeeName: string };
+
+
+export const getColumns = (onUpdate: (attendance: Attendance) => void): ColumnDef<AttendanceWithUserName>[] => {
 
   const AttendanceActions = ({ attendance }: { attendance: Attendance }) => {
-    const firestore = useFirestore();
 
     const updateStatus = (status: 'Present' | 'Absent' | 'Leave') => {
-      const attendanceDocRef = doc(firestore, 'attendance', attendance.id);
-      setDoc(attendanceDocRef, { status }, { merge: true });
+      onUpdate({ ...attendance, status });
     }
 
     return (
@@ -73,8 +73,8 @@ export const getColumns = (onUpdate: (attendance: Attendance) => void): ColumnDe
       enableHiding: false,
     },
     {
-      accessorKey: "employeeId",
-      header: "Employee ID",
+      accessorKey: "employeeName",
+      header: "Employee",
     },
     {
       accessorKey: "date",

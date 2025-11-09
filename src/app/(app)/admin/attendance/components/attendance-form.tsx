@@ -1,3 +1,4 @@
+
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -13,9 +14,8 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Attendance } from "@/lib/types"
+import { Attendance, User } from "@/lib/types"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { CalendarIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -23,7 +23,7 @@ import { Calendar } from "@/components/ui/calendar"
 import { format } from "date-fns"
 
 const formSchema = z.object({
-  employeeId: z.string().min(1, "Employee ID is required."),
+  employeeId: z.string().min(1, "Please select an employee."),
   date: z.date({
     required_error: "A date is required.",
   }),
@@ -34,10 +34,11 @@ type AttendanceFormValues = z.infer<typeof formSchema>
 
 interface AttendanceFormProps {
   attendance?: Attendance;
+  users: User[];
   onSave: (data: Omit<Attendance, 'id'>) => void;
 }
 
-export function AttendanceForm({ attendance, onSave }: AttendanceFormProps) {
+export function AttendanceForm({ attendance, users, onSave }: AttendanceFormProps) {
   const form = useForm<AttendanceFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: attendance ? {
@@ -46,6 +47,7 @@ export function AttendanceForm({ attendance, onSave }: AttendanceFormProps) {
     } : {
       employeeId: "",
       status: "Present",
+      date: new Date(),
     },
   })
 
@@ -65,10 +67,19 @@ export function AttendanceForm({ attendance, onSave }: AttendanceFormProps) {
           name="employeeId"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Employee ID</FormLabel>
-              <FormControl>
-                <Input placeholder="emp123" {...field} />
-              </FormControl>
+              <FormLabel>Employee</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select an employee" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {users.map(user => (
+                    <SelectItem key={user.id} value={user.id}>{user.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               <FormMessage />
             </FormItem>
           )}
