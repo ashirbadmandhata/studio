@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -6,29 +7,45 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Bot, Download, FileText, Loader2 } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { generateEmployeeReport } from '@/ai/flows/employee-download-ai-report';
-import { employees } from '@/lib/placeholder-data';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
+import { Attendance } from '@/lib/types';
 
 export default function EmployeeReportsPage() {
   const { user } = useAuth();
+  const firestore = useFirestore();
+
   const [report, setReport] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  const attendanceQuery = useMemoFirebase(
+    () => (user ? collection(firestore, 'users', user.id, 'attendance') : null),
+    [user, firestore]
+  );
+  const { data: attendanceData, isLoading: attendanceLoading } = useCollection<Attendance>(attendanceQuery);
+
   const handleGenerateReport = async () => {
     if (!user) return;
-    const employee = employees.find(e => e.email === user.email) || employees[1];
 
     setLoading(true);
     setError('');
     setReport('');
 
+    // Process attendance data
+    const totalRecords = attendanceData?.length || 0;
+    const presentCount = attendanceData?.filter(a => a.status === 'Present').length || 0;
+    const attendancePercentage = totalRecords > 0 ? (presentCount / totalRecords) * 100 : 100;
+    const attendanceRecordSummary = `Attendance: ${attendancePercentage.toFixed(2)}% (${presentCount}/${totalRecords} days present).`;
+
     try {
       const result = await generateEmployeeReport({
-        employeeName: employee.name,
-        employeeId: employee.id,
-        role: employee.position,
-        department: employee.department,
-        attendanceRecord: '95% attendance over the last quarter.',
+        employeeName: user.name,
+        employeeId: user.id,
+        role: user.designation || 'N/A',
+        department: user.department || 'N/A',
+        attendanceRecord: attendanceRecordSummary,
+        // NOTE: Performance Review and Achievements are placeholders as the data model doesn't support them yet.
         performanceReview: 'Exceeded targets in Q2. Shows great initiative and teamwork.',
         achievements: 'Lead on Project Phoenix, resulting in a 15% efficiency gain.',
       });
@@ -40,6 +57,8 @@ export default function EmployeeReportsPage() {
       setLoading(false);
     }
   };
+  
+  const isDataLoading = loading || attendanceLoading;
 
   return (
     <div className="container mx-auto py-10">
@@ -58,14 +77,14 @@ export default function EmployeeReportsPage() {
           </div>
         </CardHeader>
         <CardContent>
-          {!report && !loading && (
+          {!report && !isDataLoading && (
              <div className="flex flex-col items-center justify-center gap-4 text-center p-8 min-h-[200px] bg-muted/30 rounded-lg border-2 border-dashed">
                 <Bot className="h-10 w-10 text-muted-foreground" />
                 <p className="text-muted-foreground">Your AI-generated report is just a click away.</p>
                 <Button onClick={handleGenerateReport}>Generate My Report</Button>
             </div>
           )}
-           {loading && (
+           {isDataLoading && (
             <div className="flex flex-col items-center justify-center gap-4 p-8 min-h-[200px]">
               <Loader2 className="h-12 w-12 animate-spin text-primary" />
               <p className="text-muted-foreground">Our AI is analyzing your performance data...</p>
