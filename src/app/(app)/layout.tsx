@@ -59,7 +59,7 @@ function getNavItems(role?: UserRole) {
 }
 
 function MobileNav({ user, logout }: { user: User, logout: () => void }) {
-    const { openMobile, setOpenMobile } = useSidebar();
+    const { setOpenMobile } = useSidebar();
     const pathname = usePathname();
     const navItems = getNavItems(user.role);
 
@@ -112,11 +112,11 @@ function MobileNav({ user, logout }: { user: User, logout: () => void }) {
     )
 }
 
-export default function AppLayout({ children }: { children: React.ReactNode }) {
+function AppLayoutContent({ children }: { children: React.ReactNode }) {
   const { user, loading, logout } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
-  const { isMobile } = useSidebar() ?? { isMobile: false };
+  const { isMobile } = useSidebar();
 
   useEffect(() => {
     if (!loading && !user) {
@@ -142,7 +142,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   
   if (isMobile) {
       return (
-        <SidebarProvider>
+        <>
             <MobileNav user={user} logout={logout} />
              <SidebarInset>
                 <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
@@ -157,12 +157,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 </header>
                 <main className="flex-1 p-4 sm:px-6 sm:py-0">{children}</main>
             </SidebarInset>
-        </SidebarProvider>
+        </>
       )
   }
 
   return (
-    <SidebarProvider>
+    <>
       <Sidebar>
         <SidebarHeader>
           <Link href="/dashboard" className="flex items-center gap-2 font-bold text-lg">
@@ -218,6 +218,15 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </header>
         <main className="flex-1 p-4 sm:px-6 sm:py-0">{children}</main>
       </SidebarInset>
-    </SidebarProvider>
+    </>
   );
+}
+
+
+export default function AppLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <SidebarProvider>
+      <AppLayoutContent>{children}</AppLayoutContent>
+    </SidebarProvider>
+  )
 }
