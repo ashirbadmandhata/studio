@@ -2,7 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Rocket, Bot, BarChart, FileText, Briefcase } from 'lucide-react';
+import { Rocket, Bot, BarChart, FileText } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const landingHeroImage = PlaceHolderImages.find(img => img.id === 'landing-hero');
@@ -37,8 +37,8 @@ export default function LandingPage() {
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-16 items-center justify-between">
           <Link href="/" className="flex items-center gap-2 font-bold text-lg">
-            <Briefcase className="h-6 w-6 text-primary" />
-            <span className="font-headline">PayrollZen AI</span>
+            <Rocket className="h-6 w-6 text-primary" />
+            <span className="font-headline">optai</span>
           </Link>
           <div className="flex items-center gap-2">
             <Button variant="ghost" asChild>
@@ -60,7 +60,7 @@ export default function LandingPage() {
               <span className="text-primary">Effortless Management.</span>
             </h1>
             <p className="max-w-2xl mx-auto lg:mx-0 text-lg text-muted-foreground">
-              Welcome to PayrollZen AI, the future of payroll systems. We blend cutting-edge AI with intuitive design to make managing your workforce simpler, smarter, and more efficient.
+              Welcome to optai, the future of payroll systems. We blend cutting-edge AI with intuitive design to make managing your workforce simpler, smarter, and more efficient.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
               <Button size="lg" asChild>
@@ -91,7 +91,7 @@ export default function LandingPage() {
         <section id="features" className="py-16 md:py-24 bg-card border-y">
           <div className="container">
             <div className="text-center mb-12">
-              <h2 className="text-3xl font-extrabold md:text-4xl font-headline">Why PayrollZen AI?</h2>
+              <h2 className="text-3xl font-extrabold md:text-4xl font-headline">Why optai?</h2>
               <p className="max-w-3xl mx-auto mt-4 text-lg text-muted-foreground">
                 Discover the features that set us apart and will revolutionize your payroll process.
               </p>
@@ -116,7 +116,7 @@ export default function LandingPage() {
 
       <footer className="bg-muted">
         <div className="container py-8 flex items-center justify-between">
-          <p className="text-sm text-muted-foreground">&copy; {new Date().getFullYear()} PayrollZen AI. All rights reserved.</p>
+          <p className="text-sm text-muted-foreground">&copy; {new Date().getFullYear()} optai. All rights reserved.</p>
           <div className="flex items-center gap-4">
             <Link href="#" className="text-sm text-muted-foreground hover:text-primary">Privacy Policy</Link>
             <Link href="#" className="text-sm text-muted-foreground hover:text-primary">Terms of Service</Link>

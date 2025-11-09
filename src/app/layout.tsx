@@ -6,7 +6,7 @@ import { AuthProvider } from '@/hooks/use-auth';
 import { FirebaseClientProvider } from '@/firebase';
 
 export const metadata: Metadata = {
-  title: 'PayrollZen AI',
+  title: 'optai',
   description: 'AI-Enhanced Employee Payroll Management System',
 };
 

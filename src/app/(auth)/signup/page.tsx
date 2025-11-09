@@ -13,7 +13,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Briefcase, Loader2 } from "lucide-react";
+import { Rocket, Loader2 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -119,7 +119,7 @@ export default function SignupPage() {
       <Card className="mx-auto max-w-sm w-full shadow-lg">
         <CardHeader className="space-y-4">
            <div className="flex justify-center mb-4">
-            <Briefcase className="h-10 w-10 text-primary" />
+            <Rocket className="h-10 w-10 text-primary" />
           </div>
           <CardTitle className="text-xl text-center font-headline">Create your account</CardTitle>
           <CardDescription className="text-center">

@@ -42,7 +42,7 @@ export default function AdminReportsPage() {
     const doc = new jsPDF();
     
     doc.setFontSize(22);
-    doc.text("PayrollZen AI Report", 105, 20, { align: 'center' });
+    doc.text("optai Report", 105, 20, { align: 'center' });
     doc.setFontSize(12);
     doc.text(`Generated on: ${new Date().toLocaleDateString()}`, 105, 28, { align: 'center' });
     

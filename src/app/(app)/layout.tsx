@@ -20,7 +20,7 @@ import {
 import { UserNav } from '@/components/user-nav';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Briefcase, LayoutDashboard, Users, FileText, Bot, Settings, LifeBuoy, LogOut, FileSpreadsheet, HandCoins, CalendarCheck, FileStack, TrendingUp } from 'lucide-react';
+import { Rocket, LayoutDashboard, Users, FileText, Bot, Settings, LifeBuoy, LogOut, FileSpreadsheet, HandCoins, CalendarCheck, FileStack, TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 const adminNav = [
@@ -86,8 +86,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <Sidebar>
         <SidebarHeader>
           <Link href="/dashboard" className="flex items-center gap-2 font-bold text-lg">
-            <Briefcase className="h-6 w-6 text-primary" />
-            <span className="font-headline text-sidebar-foreground group-data-[collapsible=icon]:hidden">PayrollZen AI</span>
+            <Rocket className="h-6 w-6 text-primary" />
+            <span className="font-headline text-sidebar-foreground group-data-[collapsible=icon]:hidden">optai</span>
           </Link>
         </SidebarHeader>
         <SidebarContent>

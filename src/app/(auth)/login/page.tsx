@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth, } from "@/hooks/use-auth";
-import { Briefcase, Loader2 } from "lucide-react";
+import { Rocket, Loader2 } from "lucide-react";
 import { UserRole } from "@/lib/types";
 import { Separator } from "@/components/ui/separator";
 
@@ -44,11 +44,11 @@ export default function LoginForm() {
       <Card className="mx-auto max-w-sm w-full shadow-lg">
         <CardHeader className="space-y-4">
           <div className="flex justify-center mb-4">
-            <Briefcase className="h-10 w-10 text-primary" />
+            <Rocket className="h-10 w-10 text-primary" />
           </div>
           <CardTitle className="text-2xl text-center font-headline">Welcome Back</CardTitle>
           <CardDescription className="text-center">
-            Sign in to access your PayrollZen AI dashboard.
+            Sign in to access your optai dashboard.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -98,4 +98,3 @@ export default function LoginForm() {
     </div>
   );
 }
-

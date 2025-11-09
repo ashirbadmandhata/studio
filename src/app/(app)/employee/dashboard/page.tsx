@@ -66,7 +66,7 @@ const { data: approvedLeaves } = useCollection<LeaveRequest>(approvedLeaveQuery)
     // Header
     doc.setFontSize(24);
     doc.setFont("helvetica", "bold");
-    doc.text("PayrollZen AI", margin, y);
+    doc.text("optai", margin, y);
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
     doc.text("123 Tech Avenue, Silicon Valley, CA 94043", margin, y += 7);
