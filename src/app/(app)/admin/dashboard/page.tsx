@@ -11,6 +11,7 @@ import { User, Payroll, Attendance } from "@/lib/types"
 import { useAuth } from "@/hooks/use-auth"
 import { useEffect, useState } from "react"
 import { Skeleton } from "@/components/ui/skeleton"
+import { formatCurrency } from "@/lib/utils"
 
 export default function AdminDashboard() {
   const { user } = useAuth()
@@ -19,8 +20,8 @@ export default function AdminDashboard() {
   const usersQuery = useMemoFirebase(() => collection(firestore, 'users'), [firestore]);
   const { data: users, isLoading: usersLoading } = useCollection<User>(usersQuery);
 
-  const payrollQuery = useMemoFirebase(() => collection(firestore, 'payrolls'), [firestore]);
-  const { data: payrolls, isLoading: payrollsLoading } = useCollection<Payroll>(payrollQuery);
+  const payrollsQuery = useMemoFirebase(() => collection(firestore, 'payrolls'), [firestore]);
+  const { data: payrolls, isLoading: payrollsLoading } = useCollection<Payroll>(payrollsQuery);
 
   const attendanceQuery = useMemoFirebase(() => collection(firestore, 'attendance'), [firestore]);
   const { data: attendances, isLoading: attendanceLoading } = useCollection<Attendance>(attendanceQuery);
@@ -39,7 +40,7 @@ export default function AdminDashboard() {
       setTotalPayroll(monthlyTotal);
 
       const monthlyData = payrolls.reduce((acc, p) => {
-        const month = new Date(p.payPeriod.split(' - ')[0]).toLocaleString('default', { month: 'short' });
+        const month = new Date(p.payPeriodStartDate).toLocaleString('default', { month: 'short' });
         if (!acc[month]) {
           acc[month] = { name: month, total: 0 };
         }
@@ -98,7 +99,7 @@ export default function AdminDashboard() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">${totalPayroll.toLocaleString()}</div>
+            <div className="text-2xl font-bold">{formatCurrency(totalPayroll)}</div>
             <p className="text-xs text-muted-foreground">+5.2% from last month</p>
           </CardContent>
         </Card>
@@ -144,9 +145,10 @@ export default function AdminDashboard() {
                   fontSize={12}
                   tickLine={false}
                   axisLine={false}
-                  tickFormatter={(value) => `$${value / 1000}K`}
+                  tickFormatter={(value) => `${formatCurrency(value / 1000)}K`}
                 />
                  <Tooltip
+                    formatter={(value) => formatCurrency(value as number)}
                     contentStyle={{ 
                         backgroundColor: 'hsl(var(--background))',
                         borderColor: 'hsl(var(--border))'
@@ -169,7 +171,7 @@ export default function AdminDashboard() {
             {users?.slice(0, 4).map((employee) => (
                  <div className="flex items-center" key={employee.id}>
                      <Avatar className="h-9 w-9">
-                     <AvatarImage src={employee.avatar} alt="Avatar" />
+                     <AvatarImage src={employee.avatar} alt={employee.name} />
                      <AvatarFallback>{employee.name.charAt(0)}</AvatarFallback>
                      </Avatar>
                      <div className="ml-4 space-y-1">

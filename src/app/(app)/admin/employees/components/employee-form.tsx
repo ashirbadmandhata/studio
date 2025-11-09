@@ -22,7 +22,7 @@ const formSchema = z.object({
     message: "Name must be at least 2 characters.",
   }),
   email: z.string().email(),
-  position: z.string().min(2),
+  designation: z.string().min(2),
   department: z.string().min(2),
   salary: z.coerce.number().positive(),
   status: z.enum(["Active", "On Leave", "Inactive"]),
@@ -42,7 +42,7 @@ export function EmployeeForm({ employee, onSave }: EmployeeFormProps) {
     defaultValues: employee || {
       name: "",
       email: "",
-      position: "",
+      designation: "",
       department: "",
       salary: 0,
       status: "Active",
@@ -89,7 +89,7 @@ export function EmployeeForm({ employee, onSave }: EmployeeFormProps) {
         />
         <FormField
           control={form.control}
-          name="position"
+          name="designation"
           render={({ field }) => (
             <FormItem>
               <FormLabel>Position</FormLabel>
@@ -118,7 +118,7 @@ export function EmployeeForm({ employee, onSave }: EmployeeFormProps) {
           name="salary"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Salary</FormLabel>
+              <FormLabel>Salary (INR)</FormLabel>
               <FormControl>
                 <Input type="number" placeholder="60000" {...field} />
               </FormControl>

@@ -2,6 +2,7 @@
 
 import { ColumnDef } from "@tanstack/react-table"
 import { ArrowUpDown, MoreHorizontal } from "lucide-react"
+import React from 'react'
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -82,7 +83,7 @@ export const getColumns = (onUpdate: (employee: Employee) => void): ColumnDef<Em
     header: "Department",
   },
   {
-    accessorKey: "position",
+    accessorKey: "designation",
     header: "Position",
   },
   {
@@ -105,7 +106,7 @@ export const getColumns = (onUpdate: (employee: Employee) => void): ColumnDef<Em
     header: () => <div className="text-right">Salary</div>,
     cell: ({ row }) => {
       const amount = parseFloat(row.getValue("salary"))
-      return <div className="text-right font-medium">{formatCurrency(amount)}</div>
+      return <div className="text-right font-medium">{formatCurrency(amount, 'INR')}</div>
     },
   },
     {
@@ -121,10 +122,11 @@ export const getColumns = (onUpdate: (employee: Employee) => void): ColumnDef<Em
     id: "actions",
     cell: ({ row }) => {
       const employee = row.original
+      const [isDialogOpen, setIsDialogOpen] = React.useState(false);
 
       return (
         <div className="text-right">
-          <Dialog>
+          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="h-8 w-8 p-0">
@@ -151,7 +153,10 @@ export const getColumns = (onUpdate: (employee: Employee) => void): ColumnDef<Em
               <DialogHeader>
                 <DialogTitle>Edit Employee</DialogTitle>
               </DialogHeader>
-              <EmployeeForm employee={employee} onSave={onUpdate} />
+              <EmployeeForm employee={employee} onSave={(data) => {
+                onUpdate(data as Employee);
+                setIsDialogOpen(false);
+              }} />
             </DialogContent>
           </Dialog>
         </div>
