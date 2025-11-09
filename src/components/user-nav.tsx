@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -14,9 +15,12 @@ import {
 import { useAuth } from "@/hooks/use-auth"
 import { User } from "@/lib/types"
 import Link from "next/link"
+import { ThemeToggle } from "./theme-toggle"
+import { useSidebar } from "./ui/sidebar"
 
 export function UserNav({ user }: { user: User }) {
   const { logout } = useAuth()
+  const { isMobile } = useSidebar();
 
   if (!user) return null;
 
@@ -54,6 +58,14 @@ export function UserNav({ user }: { user: User }) {
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
+        {isMobile && (
+          <>
+            <DropdownMenuItem>
+              <ThemeToggle />
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+          </>
+        )}
         <DropdownMenuItem onClick={logout}>
           Log out
         </DropdownMenuItem>
