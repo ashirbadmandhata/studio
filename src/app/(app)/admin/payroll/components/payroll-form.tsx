@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils"
 import { Textarea } from "@/components/ui/textarea"
 
 const formSchema = z.object({
-  employeeId: z.string().min(1, "Please select an employee."),
+  userId: z.string().min(1, "Please select an employee."),
   payPeriodStartDate: z.date(),
   payPeriodEndDate: z.date(),
   grossSalary: z.coerce.number().positive("Gross salary must be a positive number."),
@@ -54,12 +54,20 @@ export function PayrollForm({ users, onSave }: PayrollFormProps) {
     const netSalary = data.grossSalary - data.tax - data.deductions;
     
     const payrollData: Omit<Payroll, 'id'> = {
-      ...data,
+      userId: data.userId,
       payPeriodStartDate: data.payPeriodStartDate.toISOString(),
       payPeriodEndDate: data.payPeriodEndDate.toISOString(),
+      grossSalary: data.grossSalary,
+      tax: data.tax,
+      deductions: data.deductions,
       netSalary,
       status: "Pending"
     };
+
+    if (data.deductionReason) {
+      payrollData.deductionReason = data.deductionReason;
+    }
+
     onSave(payrollData);
   }
 
@@ -68,7 +76,7 @@ export function PayrollForm({ users, onSave }: PayrollFormProps) {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <FormField
           control={form.control}
-          name="employeeId"
+          name="userId"
           render={({ field }) => (
             <FormItem>
               <FormLabel>Employee</FormLabel>

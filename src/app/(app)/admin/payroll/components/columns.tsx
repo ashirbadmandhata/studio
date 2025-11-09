@@ -40,7 +40,7 @@ export const getColumns = (): ColumnDef<Payroll>[] => {
     enableHiding: false,
   },
   {
-    accessorKey: "employeeId",
+    accessorKey: "userId",
     header: "Employee ID",
   },
   {

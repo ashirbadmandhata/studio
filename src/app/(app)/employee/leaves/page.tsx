@@ -65,8 +65,8 @@ export default function LeavesPage() {
       return;
     }
 
-    const newLeaveRequest: Omit<LeaveRequest, "id" | "status" | "employeeId"> & {status: 'Pending', employeeId: string} = {
-      employeeId: user.id,
+    const newLeaveRequest: Omit<LeaveRequest, "id" | "status" > = {
+      userId: user.id,
       startDate: startDate.toISOString(),
       endDate: endDate.toISOString(),
       reason,

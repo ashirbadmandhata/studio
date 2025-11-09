@@ -16,7 +16,7 @@ export interface User {
 
 export interface Payroll {
   id: string;
-  employeeId: string;
+  userId: string;
   payPeriodStartDate: string;
   payPeriodEndDate: string;
   grossSalary: number;
@@ -35,8 +35,8 @@ export interface Attendance {
 }
 
 export interface LeaveRequest {
-  id: string;
-  employeeId: string;
+  id:string;
+  userId: string;
   startDate: string;
   endDate: string;
   reason: string;
