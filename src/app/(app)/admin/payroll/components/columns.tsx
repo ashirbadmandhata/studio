@@ -2,22 +2,21 @@
 
 import { ColumnDef } from "@tanstack/react-table"
 import { ArrowUpDown, MoreHorizontal } from "lucide-react"
-
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Badge } from "@/components/ui/badge"
 import { Payroll } from "@/lib/types"
 import { formatCurrency, formatDate } from "@/lib/utils"
 
-export const columns: ColumnDef<Payroll>[] = [
+export const getColumns = (): ColumnDef<Payroll>[] => {
+  return [
   {
     id: "select",
     header: ({ table }) => (
@@ -47,13 +46,17 @@ export const columns: ColumnDef<Payroll>[] = [
   {
     accessorKey: "payPeriod",
     header: "Pay Period",
+    cell: ({ row }) => {
+      const payroll = row.original;
+      return `${formatDate(payroll.payPeriodStartDate)} - ${formatDate(payroll.payPeriodEndDate)}`;
+    }
   },
   {
     accessorKey: "grossSalary",
     header: () => <div className="text-right">Gross Salary</div>,
     cell: ({ row }) => {
       const amount = parseFloat(row.getValue("grossSalary"))
-      return <div className="text-right font-medium">{formatCurrency(amount)}</div>
+      return <div className="text-right font-medium">{formatCurrency(amount, 'INR')}</div>
     },
   },
     {
@@ -61,7 +64,15 @@ export const columns: ColumnDef<Payroll>[] = [
     header: () => <div className="text-right">Deductions</div>,
      cell: ({ row }) => {
       const amount = parseFloat(row.getValue("deductions"))
-      return <div className="text-right font-medium text-destructive">{formatCurrency(amount)}</div>
+      return <div className="text-right font-medium text-destructive">{formatCurrency(amount, 'INR')}</div>
+    },
+  },
+   {
+    accessorKey: "tax",
+    header: () => <div className="text-right">Tax</div>,
+     cell: ({ row }) => {
+      const amount = parseFloat(row.getValue("tax"))
+      return <div className="text-right font-medium text-destructive">{formatCurrency(amount, 'INR')}</div>
     },
   },
     {
@@ -69,7 +80,7 @@ export const columns: ColumnDef<Payroll>[] = [
     header: () => <div className="text-right">Net Salary</div>,
     cell: ({ row }) => {
       const amount = parseFloat(row.getValue("netSalary"))
-      return <div className="text-right font-medium">{formatCurrency(amount)}</div>
+      return <div className="text-right font-medium">{formatCurrency(amount, 'INR')}</div>
     },
   },
   {
@@ -106,4 +117,4 @@ export const columns: ColumnDef<Payroll>[] = [
       )
     },
   },
-]
+]};

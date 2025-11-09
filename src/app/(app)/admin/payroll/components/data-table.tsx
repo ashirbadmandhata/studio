@@ -31,15 +31,22 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Payroll, User } from "@/lib/types"
+import { PayrollForm } from "./payroll-form"
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
+  users: User[];
+  onRunPayroll: (data: Omit<Payroll, 'id'>) => void;
 }
 
 export function DataTable<TData, TValue>({
   columns,
   data,
+  users,
+  onRunPayroll
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
@@ -48,6 +55,8 @@ export function DataTable<TData, TValue>({
   const [columnVisibility, setColumnVisibility] =
     React.useState<VisibilityState>({})
   const [rowSelection, setRowSelection] = React.useState({})
+  const [isRunPayrollOpen, setIsRunPayrollOpen] = React.useState(false);
+
 
   const table = useReactTable({
     data,
@@ -107,10 +116,23 @@ export function DataTable<TData, TValue>({
                 })}
             </DropdownMenuContent>
             </DropdownMenu>
-            <Button className="ml-2">
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Run Payroll
-            </Button>
+            <Dialog open={isRunPayrollOpen} onOpenChange={setIsRunPayrollOpen}>
+                <DialogTrigger asChild>
+                    <Button className="ml-2">
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Run Payroll
+                    </Button>
+                </DialogTrigger>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Run New Payroll</DialogTitle>
+                    </DialogHeader>
+                    <PayrollForm users={users} onSave={(data) => {
+                        onRunPayroll(data);
+                        setIsRunPayrollOpen(false);
+                    }} />
+                </DialogContent>
+            </Dialog>
         </div>
       <Table>
         <TableHeader>

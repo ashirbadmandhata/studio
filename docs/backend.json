@@ -66,7 +66,7 @@
           "description": "End date of the pay period.",
           "format": "date-time"
         },
-        "grossPay": {
+        "grossSalary": {
           "type": "number",
           "description": "Gross pay amount for the period."
         },
@@ -74,7 +74,15 @@
           "type": "number",
           "description": "Total deductions for the period."
         },
-        "netPay": {
+        "tax": {
+            "type": "number",
+            "description": "Tax amount for the period."
+        },
+        "deductionReason": {
+            "type": "string",
+            "description": "Reason for any deductions."
+        },
+        "netSalary": {
           "type": "number",
           "description": "Net pay amount after deductions."
         },
@@ -89,9 +97,10 @@
         "userId",
         "payPeriodStartDate",
         "payPeriodEndDate",
-        "grossPay",
+        "grossSalary",
         "deductions",
-        "netPay",
+        "tax",
+        "netSalary",
         "paymentDate"
       ]
     },

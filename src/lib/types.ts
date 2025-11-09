@@ -17,9 +17,12 @@ export interface User {
 export interface Payroll {
   id: string;
   employeeId: string;
-  payPeriod: string;
+  payPeriodStartDate: string;
+  payPeriodEndDate: string;
   grossSalary: number;
   deductions: number;
+  tax: number;
+  deductionReason?: string;
   netSalary: number;
   status: 'Paid' | 'Pending';
 }
