@@ -22,10 +22,18 @@ export default function EmployeeDashboard() {
   );
   const { data: employeePayroll } = useCollection<Payroll>(payrollQuery);
 
-  const attendanceQuery = useMemoFirebase(() =>
-    user ? collection(firestore, 'users', user.id, 'attendance') : null,
-    [user, firestore]
-  );
+  const attendanceQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    const today = new Date();
+    const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1).toISOString();
+    const endOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).toISOString();
+    
+    return query(
+      collection(firestore, 'users', user.id, 'attendance'),
+      where('date', '>=', startOfMonth),
+      where('date', '<=', endOfMonth)
+    );
+  }, [user, firestore]);
   const { data: employeeAttendance } = useCollection<Attendance>(attendanceQuery);
 
   const leaveQuery = useMemoFirebase(() => 
@@ -43,7 +51,7 @@ const { data: approvedLeaves } = useCollection<LeaveRequest>(approvedLeaveQuery)
 
   const presentDays = employeeAttendance?.filter(a => a.status === 'Present').length || 0;
   const totalDaysInMonth = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate();
-  const attendancePercentage = employeeAttendance ? (presentDays / employeeAttendance.length) * 100 : 0;
+  const attendancePercentage = employeeAttendance ? (presentDays / totalDaysInMonth) * 100 : 0;
   const leaveDays = employeeAttendance?.filter(a => a.status === 'Leave').length || 0;
 
   if (!user) {

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Bot, Download, FileText, Loader2 } from 'lucide-react';
@@ -10,10 +10,13 @@ import { generateEmployeeReport } from '@/ai/flows/employee-download-ai-report';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { Attendance } from '@/lib/types';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 
 export default function EmployeeReportsPage() {
   const { user } = useAuth();
   const firestore = useFirestore();
+  const reportRef = useRef<HTMLDivElement>(null);
 
   const [report, setReport] = useState('');
   const [loading, setLoading] = useState(false);
@@ -57,6 +60,19 @@ export default function EmployeeReportsPage() {
       setLoading(false);
     }
   };
+
+  const handleDownloadPdf = () => {
+    if (reportRef.current) {
+      html2canvas(reportRef.current).then((canvas) => {
+        const imgData = canvas.toDataURL('image/png');
+        const pdf = new jsPDF('p', 'px', 'a4');
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+        pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+        pdf.save('performance-report.pdf');
+      });
+    }
+  };
   
   const isDataLoading = loading || attendanceLoading;
 
@@ -91,7 +107,7 @@ export default function EmployeeReportsPage() {
             </div>
           )}
           {report && (
-            <div className="prose dark:prose-invert max-w-none p-6 bg-muted/50 rounded-md font-serif">
+            <div ref={reportRef} className="prose dark:prose-invert max-w-none p-6 bg-muted/50 rounded-md font-serif">
                 <h2 className="font-headline">Your Performance Summary</h2>
                 {report.split('\n').map((paragraph, index) => (
                     <p key={index}>{paragraph}</p>
@@ -102,7 +118,7 @@ export default function EmployeeReportsPage() {
         </CardContent>
         {report && (
           <CardFooter className="border-t pt-6">
-            <Button className="ml-auto">
+            <Button onClick={handleDownloadPdf} className="ml-auto">
               <Download className="mr-2 h-4 w-4" />
               Download as PDF
             </Button>
