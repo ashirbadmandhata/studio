@@ -2,26 +2,83 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Users, DollarSign, BarChart, Activity } from "lucide-react"
-import { Bar, BarChart as RechartsBarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts"
-import { payrollData, employees, attendance, recentActivities } from "@/lib/placeholder-data"
+import { Bar, BarChart as RechartsBarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend } from "recharts"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
-
-const totalEmployees = employees.length;
-const totalPayroll = payrollData.reduce((acc, p) => acc + p.netSalary, 0);
-const attendanceRate = (attendance.filter(a => a.status === 'Present').length / (totalEmployees * 30)) * 100; // Assuming 30 day period
-
-const chartData = [
-  { name: 'Jan', total: Math.floor(Math.random() * 50000) + 10000 },
-  { name: 'Feb', total: Math.floor(Math.random() * 50000) + 10000 },
-  { name: 'Mar', total: Math.floor(Math.random() * 50000) + 10000 },
-  { name: 'Apr', total: Math.floor(Math.random() * 50000) + 10000 },
-  { name: 'May', total: Math.floor(Math.random() * 50000) + 10000 },
-  { name: 'Jun', total: totalPayroll },
-]
-
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase"
+import { collection, query } from "firebase/firestore"
+import { User, Payroll, Attendance } from "@/lib/types"
+import { useAuth } from "@/hooks/use-auth"
+import { useEffect, useState } from "react"
+import { Skeleton } from "@/components/ui/skeleton"
 
 export default function AdminDashboard() {
+  const { user } = useAuth()
+  const firestore = useFirestore();
+
+  const usersQuery = useMemoFirebase(() => collection(firestore, 'users'), [firestore]);
+  const { data: users, isLoading: usersLoading } = useCollection<User>(usersQuery);
+
+  const payrollQuery = useMemoFirebase(() => collection(firestore, 'payrolls'), [firestore]);
+  const { data: payrolls, isLoading: payrollsLoading } = useCollection<Payroll>(payrollQuery);
+
+  const attendanceQuery = useMemoFirebase(() => collection(firestore, 'attendance'), [firestore]);
+  const { data: attendances, isLoading: attendanceLoading } = useCollection<Attendance>(attendanceQuery);
+
+  const [totalEmployees, setTotalEmployees] = useState(0);
+  const [totalPayroll, setTotalPayroll] = useState(0);
+  const [attendanceRate, setAttendanceRate] = useState(0);
+  const [chartData, setChartData] = useState<any[]>([]);
+
+  useEffect(() => {
+    if (users) {
+      setTotalEmployees(users.length);
+    }
+    if (payrolls) {
+      const monthlyTotal = payrolls.reduce((acc, p) => acc + p.netSalary, 0);
+      setTotalPayroll(monthlyTotal);
+
+      const monthlyData = payrolls.reduce((acc, p) => {
+        const month = new Date(p.payPeriod.split(' - ')[0]).toLocaleString('default', { month: 'short' });
+        if (!acc[month]) {
+          acc[month] = { name: month, total: 0 };
+        }
+        acc[month].total += p.netSalary;
+        return acc;
+      }, {} as { [key: string]: { name: string; total: number } });
+
+      const sortedChartData = Object.values(monthlyData).sort((a, b) => {
+          const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+          return months.indexOf(a.name) - months.indexOf(b.name);
+      });
+      setChartData(sortedChartData);
+    }
+    if (attendances && users) {
+        const presentCount = attendances.filter(a => a.status === 'Present').length;
+        const totalPossibleDays = users.length * 30; // Assuming 30 days period
+        setAttendanceRate((presentCount / totalPossibleDays) * 100);
+    }
+  }, [users, payrolls, attendances]);
+
+  const isLoading = usersLoading || payrollsLoading || attendanceLoading;
+
+  if (isLoading) {
+    return (
+       <div className="flex-1 space-y-4">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <Skeleton className="h-28" />
+          <Skeleton className="h-28" />
+          <Skeleton className="h-28" />
+          <Skeleton className="h-28" />
+        </div>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+            <Skeleton className="col-span-4 h-96" />
+            <Skeleton className="col-span-3 h-96" />
+        </div>
+      </div>
+    )
+  }
+  
   return (
     <div className="flex-1 space-y-4">
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -61,7 +118,7 @@ export default function AdminDashboard() {
             <Activity className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+{employees.filter(e => e.status === 'Active').length}</div>
+            <div className="text-2xl font-bold">+{users?.filter(e => e.status === 'Active').length}</div>
             <p className="text-xs text-muted-foreground">Currently on the platform</p>
           </CardContent>
         </Card>
@@ -95,6 +152,7 @@ export default function AdminDashboard() {
                         borderColor: 'hsl(var(--border))'
                     }}
                  />
+                 <Legend />
                 <Bar dataKey="total" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
               </RechartsBarChart>
             </ResponsiveContainer>
@@ -108,25 +166,21 @@ export default function AdminDashboard() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            {recentActivities.map((activity, index) => {
-                 const employee = employees.find(e => e.id === activity.employeeId);
-                 if (!employee) return null;
-                 return (
-                    <div className="flex items-center" key={index}>
-                        <Avatar className="h-9 w-9">
-                        <AvatarImage src={employee.avatar} alt="Avatar" />
-                        <AvatarFallback>{employee.name.charAt(0)}</AvatarFallback>
-                        </Avatar>
-                        <div className="ml-4 space-y-1">
-                        <p className="text-sm font-medium leading-none">{employee.name}</p>
-                        <p className="text-sm text-muted-foreground">{activity.activity}</p>
-                        </div>
-                        <div className="ml-auto font-medium">
-                            <Badge variant={activity.type === 'Positive' ? 'default' : 'secondary'}>{activity.time}</Badge>
-                        </div>
-                    </div>
-                 )
-            })}
+            {users?.slice(0, 4).map((employee) => (
+                 <div className="flex items-center" key={employee.id}>
+                     <Avatar className="h-9 w-9">
+                     <AvatarImage src={employee.avatar} alt="Avatar" />
+                     <AvatarFallback>{employee.name.charAt(0)}</AvatarFallback>
+                     </Avatar>
+                     <div className="ml-4 space-y-1">
+                     <p className="text-sm font-medium leading-none">{employee.name}</p>
+                     <p className="text-sm text-muted-foreground">{employee.email}</p>
+                     </div>
+                     <div className="ml-auto font-medium">
+                         <Badge variant={employee.status === 'Active' ? 'default' : 'secondary'}>{employee.status}</Badge>
+                     </div>
+                 </div>
+            ))}
           </CardContent>
         </Card>
       </div>

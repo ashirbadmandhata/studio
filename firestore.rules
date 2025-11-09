@@ -1,180 +1,34 @@
-/**
- * @fileOverview Firestore Security Rules for Payroll Management System
- *
- * Core Philosophy:
- * This ruleset enforces a strict user-ownership model for user-specific data (payrolls, attendance, leave requests)
- * nested under `/users/{userId}`.  Administrative roles are managed through the presence of user IDs in the
- * `/roles_admin/{userId}` collection.
- *
- * Data Structure:
- * - `/users/{userId}`: Stores user profile data. Each user can only access their own profile.
- * - `/users/{userId}/payrolls/{payrollId}`: Stores payroll data for a specific user. Only the user can access their payroll data.
- * - `/users/{userId}/attendance/{attendanceId}`: Stores attendance records for a specific user. Only the user can access their attendance data.
- * - `/users/{userId}/leaveRequests/{leaveRequestId}`: Stores leave requests for a specific user. Only the user can access their leave requests.
- * - `/roles_admin/{userId}`: Presence of a document indicates the user is an admin.
- *
- * Key Security Decisions:
- * - User data is strictly segregated, with users only able to access their own data.
- * - Administrative privileges are granted based on the presence of a user ID in the `/roles_admin/{userId}` collection.
- * - List operations are secured to prevent unauthorized access to user data.
- * - Data validation is limited to relational integrity checks, such as ensuring that the `userId` in subcollections matches the path.
- *
- * Denormalization for Authorization:
- *  - The `userId` is included in the Payroll, Attendance, and LeaveRequest documents to avoid needing to use `get()` calls to verify
- *    ownership. This denormalization allows for performant and secure rules.
- *
- * Structural Segregation:
- *  - The `/roles_admin` collection is separate, simplifying admin role management, avoiding the need for a boolean flag or a
- *    complex role hierarchy within user documents.
- */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /**
-     * @description Manages user profiles. Only the user can read/write their own profile.
-     * @path /users/{userId}
-     * @allow (create) User with ID 'user_abc' can create their own profile if authenticated as 'user_abc'.
-     * @allow (get, update, delete) User with ID 'user_abc' can read/update/delete their profile if authenticated as 'user_abc'.
-     * @deny (create) User with ID 'user_xyz' cannot create a profile for 'user_abc'.
-     * @deny (get, update, delete) User with ID 'user_xyz' cannot read/update/delete the profile of 'user_abc'.
-     * @principle Enforces document ownership for all operations.
-     */
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return request.auth != null && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
     match /users/{userId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      function isOwner(userId) {
-        return isSignedIn() && request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      allow get: if isOwner(userId);
-      allow list: if false; // No listing of users.
-
-      allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(userId);
+      allow read: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if request.auth != null;
+      allow update, delete: if isOwner(userId) || isAdmin();
     }
 
-    /**
-     * @description Manages payroll information for each user. Only the user can read/write their own payroll data.
-     * @path /users/{userId}/payrolls/{payrollId}
-     * @allow (create) User 'user_abc' can create a payroll record under their ID.
-     * @allow (get, update, delete) User 'user_abc' can read/update/delete payroll records under their ID.
-     * @deny (create) User 'user_xyz' cannot create payroll records under 'user_abc'.
-     * @deny (get, update, delete) User 'user_xyz' cannot read/update/delete payroll records under 'user_abc'.
-     * @principle Enforces document ownership for all operations.
-     */
-    match /users/{userId}/payrolls/{payrollId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      function isOwner(userId) {
-        return isSignedIn() && request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-      allow delete: if isExistingOwner(userId);
+    match /payrolls/{payrollId} {
+       allow read, list: if isAdmin();
+       allow create, update, delete: if isAdmin();
     }
 
-    /**
-     * @description Manages attendance records for each user. Only the user can read/write their own attendance records.
-     * @path /users/{userId}/attendance/{attendanceId}
-     * @allow (create) User 'user_abc' can create an attendance record under their ID.
-     * @allow (get, update, delete) User 'user_abc' can read/update/delete attendance records under their ID.
-     * @deny (create) User 'user_xyz' cannot create attendance records under 'user_abc'.
-     * @deny (get, update, delete) User 'user_xyz' cannot read/update/delete attendance records under 'user_abc'.
-     * @principle Enforces document ownership for all operations.
-     */
-    match /users/{userId}/attendance/{attendanceId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      function isOwner(userId) {
-        return isSignedIn() && request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-      allow delete: if isExistingOwner(userId);
+    match /attendance/{attendanceId} {
+       allow read, list: if isAdmin();
+       allow create, update, delete: if isAdmin();
     }
 
-    /**
-     * @description Manages leave requests for each user. Only the user can read/write their own leave requests.
-     * @path /users/{userId}/leaveRequests/{leaveRequestId}
-     * @allow (create) User 'user_abc' can create a leave request under their ID.
-     * @allow (get, update, delete) User 'user_abc' can read/update/delete leave requests under their ID.
-     * @deny (create) User 'user_xyz' cannot create leave requests under 'user_abc'.
-     * @deny (get, update, delete) User 'user_xyz' cannot read/update/delete leave requests under 'user_abc'.
-     * @principle Enforces document ownership for all operations.
-     */
-    match /users/{userId}/leaveRequests/{leaveRequestId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      function isOwner(userId) {
-        return isSignedIn() && request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description Grants admin privileges based on document existence.
-     * @path /roles_admin/{userId}
-     * @allow (get, list) Any authenticated user can check for admin privileges.
-     * @allow (create, update, delete) Only an existing admin can grant or revoke admin privileges.
-     * @deny (create, update, delete) Non-admins cannot modify the admin role collection.
-     * @principle Implements role-based access control using a dedicated collection.
-     */
-    match /roles_admin/{userId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-        //Check if request making user is an admin
-      function isAdmin(){
-            return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
-      }
-
-      allow get: if isSignedIn();
-      allow list: if false; // Listing admin documents is disabled
-
-      allow create: if isAdmin();
-      allow update: if isAdmin() && resource != null;
-      allow delete: if isAdmin() && resource != null;
+    match /users/{userId}/{path=**} {
+      allow read, write: if isOwner(userId) || isAdmin();
     }
   }
 }
