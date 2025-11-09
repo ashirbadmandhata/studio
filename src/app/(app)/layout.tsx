@@ -94,12 +94,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <SidebarMenu>
             {navItems.map((item) => (
               <SidebarMenuItem key={item.name}>
-                <Link href={item.href} legacyBehavior passHref>
-                  <SidebarMenuButton isActive={pathname.startsWith(item.href)} tooltip={{children: item.name}}>
+                <SidebarMenuButton asChild isActive={pathname.startsWith(item.href)} tooltip={{children: item.name}}>
+                  <Link href={item.href}>
                     <item.icon />
                     <span>{item.name}</span>
-                  </SidebarMenuButton>
-                </Link>
+                  </Link>
+                </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
