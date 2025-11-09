@@ -1,13 +1,17 @@
-export interface Employee {
+export type UserRole = 'admin' | 'employee' | 'hr';
+
+export interface User {
   id: string;
   name: string;
   email: string;
-  position: string;
-  department: string;
+  role: UserRole;
+  avatar: string;
+  position?: string;
+  department?: string;
+  designation?: string;
   dateOfJoining: string;
   salary: number;
   status: 'Active' | 'On Leave' | 'Inactive';
-  avatar: string;
 }
 
 export interface Payroll {

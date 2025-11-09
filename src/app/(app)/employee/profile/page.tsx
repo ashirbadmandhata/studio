@@ -1,26 +1,58 @@
+"use client";
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { employees } from "@/lib/placeholder-data";
+import { useAuth } from "@/hooks/use-auth";
+import { useDoc, useFirestore, useMemoFirebase, setDocumentNonBlocking } from "@/firebase";
+import { doc } from "firebase/firestore";
 import { Save } from "lucide-react";
-
-// Assuming a logged-in employee with ID 'emp1'
-const currentEmployee = employees[1];
+import { useState, useEffect } from "react";
+import { User } from "@/lib/types";
 
 export default function ProfilePage() {
+  const { user: authUser } = useAuth();
+  const firestore = useFirestore();
+
+  const userDocRef = useMemoFirebase(() => 
+    authUser ? doc(firestore, 'users', authUser.id) : null,
+    [authUser, firestore]
+  );
+  const { data: userProfile, isLoading } = useDoc<User>(userDocRef);
+
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  
+  useEffect(() => {
+    if (userProfile) {
+      setName(userProfile.name);
+      setEmail(userProfile.email);
+    }
+  }, [userProfile]);
+
+  const handleSaveChanges = () => {
+    if (userDocRef) {
+      setDocumentNonBlocking(userDocRef, { name, email }, { merge: true });
+    }
+  };
+
+  if (isLoading || !userProfile) {
+    return <div>Loading profile...</div>
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
         <Avatar className="h-20 w-20">
-          <AvatarImage src={currentEmployee.avatar} />
-          <AvatarFallback>{currentEmployee.name.charAt(0)}</AvatarFallback>
+          <AvatarImage src={userProfile.avatar} />
+          <AvatarFallback>{userProfile.name.charAt(0)}</AvatarFallback>
         </Avatar>
         <div>
-          <h1 className="text-3xl font-bold font-headline">{currentEmployee.name}</h1>
-          <p className="text-muted-foreground">{currentEmployee.position} - {currentEmployee.department}</p>
+          <h1 className="text-3xl font-bold font-headline">{userProfile.name}</h1>
+          <p className="text-muted-foreground">{userProfile.position} - {userProfile.department}</p>
         </div>
       </div>
       <Separator />
@@ -34,11 +66,11 @@ export default function ProfilePage() {
           <CardContent className="space-y-4">
             <div className="grid gap-2">
               <Label htmlFor="name">Full Name</Label>
-              <Input id="name" defaultValue={currentEmployee.name} />
+              <Input id="name" value={name} onChange={(e) => setName(e.target.value)} />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="email">Email Address</Label>
-              <Input id="email" type="email" defaultValue={currentEmployee.email} />
+              <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="address">Home Address</Label>
@@ -46,7 +78,7 @@ export default function ProfilePage() {
             </div>
           </CardContent>
           <CardFooter className="border-t px-6 py-4">
-            <Button>
+            <Button onClick={handleSaveChanges}>
               <Save className="mr-2 h-4 w-4"/>
               Save Changes
             </Button>
@@ -65,7 +97,7 @@ export default function ProfilePage() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="account-holder">Account Holder Name</Label>
-              <Input id="account-holder" defaultValue={currentEmployee.name} />
+              <Input id="account-holder" value={name} readOnly />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="account-number">Account Number</Label>

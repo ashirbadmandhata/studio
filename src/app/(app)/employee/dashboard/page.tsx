@@ -1,27 +1,59 @@
+"use client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Separator } from "@/components/ui/separator";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { payrollData, employees, attendance } from "@/lib/placeholder-data";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, DollarSign, FileText } from "lucide-react";
-
-// Assuming a logged-in employee with ID 'emp1'
-const currentEmployee = employees[1];
-const employeePayroll = payrollData.filter(p => p.employeeId === currentEmployee.id).slice(0, 3);
-const employeeAttendance = attendance.filter(a => a.employeeId === currentEmployee.id);
-const presentDays = employeeAttendance.filter(a => a.status === 'Present').length;
-const leaveDays = employeeAttendance.filter(a => a.status === 'Leave').length;
+import { useAuth } from "@/hooks/use-auth";
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { collection, query, where, limit } from "firebase/firestore";
+import { Payroll, Attendance, LeaveRequest } from "@/lib/types";
 
 export default function EmployeeDashboard() {
+  const { user } = useAuth();
+  const firestore = useFirestore();
+
+  const payrollQuery = useMemoFirebase(() => 
+    user ? query(collection(firestore, 'users', user.id, 'payrolls'), limit(3)) : null,
+    [user, firestore]
+  );
+  const { data: employeePayroll } = useCollection<Payroll>(payrollQuery);
+
+  const attendanceQuery = useMemoFirebase(() =>
+    user ? collection(firestore, 'users', user.id, 'attendance') : null,
+    [user, firestore]
+  );
+  const { data: employeeAttendance } = useCollection<Attendance>(attendanceQuery);
+
+  const leaveQuery = useMemoFirebase(() => 
+    user ? query(collection(firestore, 'users', user.id, 'leaveRequests'), where('status', '==', 'Pending')) : null,
+    [user, firestore]
+  );
+  const { data: pendingLeaves } = useCollection<LeaveRequest>(leaveQuery);
+  
+  const approvedLeaveQuery = useMemoFirebase(() => 
+  user ? query(collection(firestore, 'users', user.id, 'leaveRequests'), where('status', '==', 'Approved')) : null,
+  [user, firestore]
+);
+const { data: approvedLeaves } = useCollection<LeaveRequest>(approvedLeaveQuery);
+
+
+  const presentDays = employeeAttendance?.filter(a => a.status === 'Present').length || 0;
+  const totalDays = employeeAttendance?.length || 30; // Assume 30 if no data
+  const leaveDays = employeeAttendance?.filter(a => a.status === 'Leave').length || 0;
+
+  if (!user) {
+    return <div>Loading...</div>;
+  }
+
   return (
     <div className="flex-1 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold font-headline">Welcome back, {currentEmployee.name}!</h1>
+          <h1 className="text-2xl font-bold font-headline">Welcome back, {user.name}!</h1>
           <p className="text-muted-foreground">Here's a summary of your activity.</p>
         </div>
         <Button asChild>
@@ -39,8 +71,8 @@ export default function EmployeeDashboard() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatCurrency(employeePayroll[0]?.netSalary || 0)}</div>
-            <p className="text-xs text-muted-foreground">Paid on {formatDate(employeePayroll[0]?.payPeriod.split(' - ')[1] || '2023-06-25')}</p>
+            <div className="text-2xl font-bold">{formatCurrency(employeePayroll?.[0]?.netSalary || 0)}</div>
+            <p className="text-xs text-muted-foreground">Paid on {formatDate(employeePayroll?.[0]?.payPeriod.split(' - ')[1] || new Date().toISOString())}</p>
           </CardContent>
         </Card>
         <Card>
@@ -49,9 +81,9 @@ export default function EmployeeDashboard() {
             <CalendarDays className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{presentDays} / {presentDays + leaveDays} Days</div>
+            <div className="text-2xl font-bold">{presentDays} / {totalDays} Days</div>
             <p className="text-xs text-muted-foreground">{leaveDays} days on leave</p>
-            <Progress value={(presentDays / 30) * 100} className="mt-2 h-2" />
+            <Progress value={(presentDays / totalDays) * 100} className="mt-2 h-2" />
           </CardContent>
         </Card>
         <Card>
@@ -60,8 +92,8 @@ export default function EmployeeDashboard() {
             <FileText className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">1 Pending</div>
-            <p className="text-xs text-muted-foreground">2 Approved this year</p>
+            <div className="text-2xl font-bold">{pendingLeaves?.length || 0} Pending</div>
+            <p className="text-xs text-muted-foreground">{approvedLeaves?.length || 0} Approved this year</p>
           </CardContent>
         </Card>
       </div>
@@ -83,7 +115,7 @@ export default function EmployeeDashboard() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {employeePayroll.map((payout) => (
+              {employeePayroll?.map((payout) => (
                 <TableRow key={payout.id}>
                   <TableCell>{payout.payPeriod}</TableCell>
                   <TableCell>{formatCurrency(payout.grossSalary)}</TableCell>

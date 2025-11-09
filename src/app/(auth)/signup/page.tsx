@@ -16,17 +16,20 @@ import { Briefcase } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { UserRole } from "@/lib/types";
 
 export default function SignupForm() {
-  const { login } = useAuth();
+  const { signup } = useAuth();
   const router = useRouter();
   const [email, setEmail] = useState("employee@example.com");
+  const [password, setPassword] = useState("password");
+  const [name, setName] = useState("Max Robinson");
+  const [designation, setDesignation] = useState("Software Engineer");
+  const [department, setDepartment] = useState("engineering");
 
   const handleSignup = (e: React.FormEvent) => {
     e.preventDefault();
-    // In a real app, this would create a user in Firebase
-    // For demo, we just log them in as an employee
-    login(email, "employee");
+    signup(email, password, name, designation, department, "employee");
     router.push("/dashboard");
   };
 
@@ -47,7 +50,7 @@ export default function SignupForm() {
             <div className="grid gap-4">
               <div className="grid gap-2">
                 <Label htmlFor="full-name">Full name</Label>
-                <Input id="full-name" placeholder="Max Robinson" required />
+                <Input id="full-name" placeholder="Max Robinson" required value={name} onChange={e => setName(e.target.value)}/>
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="email">Email</Label>
@@ -62,11 +65,11 @@ export default function SignupForm() {
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="designation">Designation</Label>
-                <Input id="designation" placeholder="Software Engineer" required />
+                <Input id="designation" placeholder="Software Engineer" required value={designation} onChange={e => setDesignation(e.target.value)}/>
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="department">Department</Label>
-                <Select required>
+                <Select required value={department} onValueChange={setDepartment}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select department" />
                   </SelectTrigger>
@@ -81,7 +84,7 @@ export default function SignupForm() {
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="password">Password</Label>
-                <Input id="password" type="password" required />
+                <Input id="password" type="password" required value={password} onChange={e => setPassword(e.target.value)}/>
               </div>
               <Button type="submit" className="w-full">
                 Create an account

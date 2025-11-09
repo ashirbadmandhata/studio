@@ -7,19 +7,21 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useAuth, UserRole } from "@/hooks/use-auth";
-import { Briefcase } from "lucide-react";
+import { useAuth, } from "@/hooks/use-auth";
+import { Briefcase, Loader2 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { UserRole } from "@/lib/types";
 
 export default function LoginForm() {
   const [email, setEmail] = useState("admin@example.com");
+  const [password, setPassword] = useState("password");
   const [role, setRole] = useState<UserRole>("admin");
-  const { login } = useAuth();
+  const { login, loading } = useAuth();
   const router = useRouter();
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    login(email, role);
+    login(email, password, role);
     router.push("/dashboard");
   };
 
@@ -53,7 +55,7 @@ export default function LoginForm() {
                 <div className="flex items-center">
                   <Label htmlFor="password">Password</Label>
                 </div>
-                <Input id="password" type="password" required defaultValue="password" />
+                <Input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="role">Role</Label>
@@ -67,8 +69,8 @@ export default function LoginForm() {
                     </SelectContent>
                 </Select>
               </div>
-              <Button type="submit" className="w-full">
-                Login
+              <Button type="submit" className="w-full" disabled={loading}>
+                {loading ? <Loader2 className="animate-spin" /> : "Login"}
               </Button>
             </div>
           </form>

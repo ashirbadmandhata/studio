@@ -11,11 +11,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { useAuth, User } from "@/hooks/use-auth"
+import { useAuth } from "@/hooks/use-auth"
+import { User } from "@/lib/types"
 import Link from "next/link"
 
 export function UserNav({ user }: { user: User }) {
   const { logout } = useAuth()
+
+  if (!user) return null;
 
   return (
     <DropdownMenu>

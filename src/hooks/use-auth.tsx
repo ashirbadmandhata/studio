@@ -1,75 +1,115 @@
-"use client";
+'use client';
 
-import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  ReactNode,
+  useEffect,
+} from 'react';
 import { useRouter } from 'next/navigation';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
-
-export type UserRole = 'admin' | 'employee' | 'hr';
-export interface User {
-  name: string;
-  email: string;
-  role: UserRole;
-  avatar: string;
-}
+import {
+  useUser,
+  useAuth as useFirebaseAuth,
+  useFirestore,
+  useMemoFirebase,
+} from '@/firebase';
+import {
+  initiateEmailSignIn,
+  initiateEmailSignUp,
+} from '@/firebase/non-blocking-login';
+import { User, onIdTokenChanged } from 'firebase/auth';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { User as AppUser, UserRole } from '@/lib/types';
+import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
 
 interface AuthContextType {
-  user: User | null;
+  user: AppUser | null;
   loading: boolean;
-  login: (email: string, role: UserRole) => void;
+  login: (email: string, pass: string, role: UserRole) => void;
+  signup: (
+    email: string,
+    pass: string,
+    name: string,
+    designation: string,
+    department: string,
+    role: UserRole
+  ) => void;
   logout: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<AppUser | null>(null);
   const [loading, setLoading] = useState(true);
+  const auth = useFirebaseAuth();
+  const firestore = useFirestore();
   const router = useRouter();
 
   useEffect(() => {
-    // This code runs only on the client
-    try {
-      const storedUser = localStorage.getItem('payroll-user');
-      if (storedUser) {
-        setUser(JSON.parse(storedUser));
+    if (!auth) {
+      return;
+    }
+    const unsub = onIdTokenChanged(auth, async (user) => {
+      if (user) {
+        const userDoc = await getDoc(doc(firestore, 'users', user.uid));
+        if (userDoc.exists()) {
+          const userData = userDoc.data() as AppUser;
+          setUser(userData);
+        } else {
+          // Handle case where user exists in Auth but not in Firestore
+          setUser(null);
+        }
+      } else {
+        setUser(null);
       }
-    } catch (error) {
-      console.error("Failed to parse user from localStorage", error);
-      localStorage.removeItem('payroll-user');
-    } finally {
       setLoading(false);
-    }
-  }, []);
+    });
+    return () => unsub();
+  }, [auth, firestore]);
 
-  const login = (email: string, role: UserRole) => {
-    const name = email.split('@')[0].replace(/[._]/g, ' ');
-    const formattedName = name.split(' ').map(n => n.charAt(0).toUpperCase() + n.slice(1)).join(' ');
-    
-    let avatarImage;
-    if (role === 'admin') {
-      avatarImage = PlaceHolderImages.find(img => img.id === 'admin-avatar')?.imageUrl;
-    } else {
-      avatarImage = PlaceHolderImages.find(img => img.id === 'employee-avatar')?.imageUrl;
-    }
+  const login = (email: string, pass: string, role: UserRole) => {
+    initiateEmailSignIn(auth, email, pass);
+  };
 
-    const newUser: User = { 
-        name: formattedName, 
-        email, 
+  const signup = (
+    email: string,
+    pass: string,
+    name: string,
+    designation: string,
+    department: string,
+    role: UserRole
+  ) => {
+    initiateEmailSignUp(auth, email, pass);
+    const user = auth.currentUser;
+    if (user) {
+      const newUser: AppUser = {
+        id: user.uid,
+        name,
+        email,
+        designation,
+        department,
         role,
-        avatar: avatarImage || `https://picsum.photos/seed/${email}/100/100`
-    };
-    localStorage.setItem('payroll-user', JSON.stringify(newUser));
-    setUser(newUser);
+        avatar: `https://i.pravatar.cc/150?u=${user.uid}`,
+        dateOfJoining: new Date().toISOString(),
+        salary: 0,
+        status: 'Active',
+      };
+      setDocumentNonBlocking(doc(firestore, 'users', user.uid), newUser, {
+        merge: true,
+      });
+    }
   };
 
   const logout = () => {
-    localStorage.removeItem('payroll-user');
-    setUser(null);
+    auth.signOut();
     router.push('/login');
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, signup }}>
       {children}
     </AuthContext.Provider>
   );

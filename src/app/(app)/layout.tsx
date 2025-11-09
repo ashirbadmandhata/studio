@@ -3,7 +3,8 @@
 import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useAuth, UserRole } from '@/hooks/use-auth';
+import { UserRole, User } from '@/lib/types';
+import { useAuth } from '@/hooks/use-auth';
 import { 
   SidebarProvider, 
   Sidebar, 
@@ -38,7 +39,7 @@ const employeeNav = [
   { name: 'Chat with HR', href: '/employee/chat', icon: Bot },
 ];
 
-function getNavItems(role: UserRole) {
+function getNavItems(role?: UserRole) {
   switch (role) {
     case 'admin':
     case 'hr':
@@ -75,7 +76,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     );
   }
 
-  const navItems = getNavItems(user.role);
+  const navItems = getNavItems(user?.role);
 
   return (
     <SidebarProvider>

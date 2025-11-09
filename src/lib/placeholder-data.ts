@@ -1,15 +1,15 @@
 import { Employee, Payroll, Attendance, LeaveRequest } from './types';
 
-const adminAvatar = "https://picsum.photos/seed/301/100/100";
-const emp1Avatar = "https://picsum.photos/seed/201/100/100";
-const emp2Avatar = "https://picsum.photos/seed/202/100/100";
-const emp3Avatar = "https://picsum.photos/seed/203/100/100";
+const adminAvatar = "https://i.pravatar.cc/150?u=admin1";
+const emp1Avatar = "https://i.pravatar.cc/150?u=emp1";
+const emp2Avatar = "https://i.pravatar.cc/150?u=emp2";
+const emp3Avatar = "https://i.pravatar.cc/150?u=emp3";
 
 export const employees: Employee[] = [
-  { id: 'admin1', name: 'Admin User', email: 'admin@example.com', position: 'System Administrator', department: 'IT', dateOfJoining: '2020-01-15', salary: 90000, status: 'Active', avatar: adminAvatar },
-  { id: 'emp1', name: 'Alice Johnson', email: 'alice.j@example.com', position: 'Lead Developer', department: 'Engineering', dateOfJoining: '2021-03-20', salary: 85000, status: 'Active', avatar: emp1Avatar },
-  { id: 'emp2', name: 'Bob Williams', email: 'bob.w@example.com', position: 'UI/UX Designer', department: 'Design', dateOfJoining: '2022-07-01', salary: 72000, status: 'Active', avatar: emp2Avatar },
-  { id: 'emp3', name: 'Charlie Brown', email: 'charlie.b@example.com', position: 'Marketing Manager', department: 'Marketing', dateOfJoining: '2019-11-12', salary: 78000, status: 'On Leave', avatar: emp3Avatar },
+  { id: 'admin1', name: 'Admin User', email: 'admin@example.com', position: 'System Administrator', department: 'IT', dateOfJoining: '2020-01-15', salary: 90000, status: 'Active', avatar: adminAvatar, role: 'admin' },
+  { id: 'emp1', name: 'Alice Johnson', email: 'alice.j@example.com', position: 'Lead Developer', department: 'Engineering', dateOfJoining: '2021-03-20', salary: 85000, status: 'Active', avatar: emp1Avatar, role: 'employee' },
+  { id: 'emp2', name: 'Bob Williams', email: 'bob.w@example.com', position: 'UI/UX Designer', department: 'Design', dateOfJoining: '2022-07-01', salary: 72000, status: 'Active', avatar: emp2Avatar, role: 'employee' },
+  { id: 'emp3', name: 'Charlie Brown', email: 'charlie.b@example.com', position: 'Marketing Manager', department: 'Marketing', dateOfJoining: '2019-11-12', salary: 78000, status: 'On Leave', avatar: emp3Avatar, role: 'employee' },
 ];
 
 export const payrollData: Payroll[] = [
